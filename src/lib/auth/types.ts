@@ -5,6 +5,8 @@ export interface User {
   id: string;
   email: string;
   name: string;
+  /** Public byline set on the profile (`users.display_name`). */
+  displayName?: string | null;
   avatar?: string;
   /** Primary role name (first Spatie role), used for legacy nav and display */
   role: string;

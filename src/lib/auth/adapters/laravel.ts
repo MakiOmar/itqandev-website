@@ -13,6 +13,11 @@ import {
 
 const COOKIE_TOKEN_PLACEHOLDER = 'sanctum_cookie';
 
+function publicDisplayName(user: { display_name?: unknown; displayName?: unknown } | null | undefined): string | null {
+  const raw = user?.displayName ?? user?.display_name;
+  return typeof raw === 'string' && raw.trim() !== '' ? raw : null;
+}
+
 /** One-shot payload for the login sync action. Never written to localStorage. */
 let pendingCookieSessionJson: string | null = null;
 
@@ -99,6 +104,7 @@ export class LaravelAuthAdapter implements AuthAdapter {
         id: laravelUser.id.toString(),
         email: laravelUser.email,
         name: laravelUser.name,
+        displayName: publicDisplayName(laravelUser),
         avatar: laravelUser.avatar,
         // Map roles array to single role (take first role or highest priority)
         role: (laravelUser as any).role || laravelUser.roles?.[0]?.name || 'user',
@@ -211,6 +217,7 @@ export class LaravelAuthAdapter implements AuthAdapter {
           id: user.id?.toString() || user.id,
           email: user.email,
           name: user.name,
+          displayName: publicDisplayName(user),
           avatar: user.avatar,
           role: user.role || user.roles?.[0]?.name || 'user',
           permissions: Array.isArray(user.permissions) ? user.permissions : undefined,
@@ -267,6 +274,7 @@ export class LaravelAuthAdapter implements AuthAdapter {
           id: laravelUser.id.toString(),
           email: laravelUser.email,
           name: laravelUser.name,
+          displayName: publicDisplayName(laravelUser),
           avatar: laravelUser.avatar,
           // Map roles array to single role (take first role or highest priority)
           role: (laravelUser as any).role || laravelUser.roles?.[0]?.name || 'user',
@@ -328,6 +336,7 @@ export class LaravelAuthAdapter implements AuthAdapter {
                   id: user.id?.toString() || user.id,
                   email: user.email,
                   name: user.name,
+                  displayName: publicDisplayName(user),
                   avatar: user.avatar,
                   role: user.role || user.roles?.[0]?.name || 'user',
                   permissions: Array.isArray(user.permissions) ? user.permissions : undefined,
@@ -374,6 +383,7 @@ export class LaravelAuthAdapter implements AuthAdapter {
               id: user.id?.toString() || user.id,
               email: user.email,
               name: user.name,
+              displayName: publicDisplayName(user),
               avatar: user.avatar,
               role: user.role || user.roles?.[0]?.name || 'user',
               permissions: Array.isArray(user.permissions) ? user.permissions : undefined,

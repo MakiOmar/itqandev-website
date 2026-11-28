@@ -1431,6 +1431,8 @@
     "description": "إدارة إعدادات حسابك وتفضيلاتك",
     "profileInformation": "معلومات الملف الشخصي",
     "fullName": "الاسم الكامل",
+    "publicName": "الاسم العام",
+    "publicNameHint": "يظهر كاسم الكاتب في المقالات.",
     "emailAddress": "عنوان البريد الإلكتروني",
     "role": "الدور",
     "profileUpdatedSuccess": "تم تحديث الملف الشخصي بنجاح",

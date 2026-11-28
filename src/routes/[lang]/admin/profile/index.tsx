@@ -25,6 +25,7 @@ export const useUpdateProfile = routeAction$(
     const result = await runMeUpdateFromBrowser({
       name: data.name as string,
       email: data.email as string,
+      display_name: data.displayName as string,
     });
 
     if (!result.success) {
@@ -41,6 +42,7 @@ export const useUpdateProfile = routeAction$(
   },
   zod$({
     name: z.string().min(1, 'Name is required'),
+    displayName: z.string().max(255),
     email: z.string().email('Please enter a valid email address'),
   }),
 );
@@ -124,6 +126,30 @@ export default component$(() => {
               {updateProfileAction.value?.failed && updateProfileAction.value.fieldErrors?.name && (
                 <p class="mt-1 text-sm text-red-600">
                   {updateProfileAction.value.fieldErrors.name}
+                </p>
+              )}
+            </div>
+            <div>
+              <label
+                for="display-name"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
+                {translateApp(lang, 'profile.publicName')}
+              </label>
+              <input
+                id="display-name"
+                name="displayName"
+                type="text"
+                value={user.value?.displayName ?? ''}
+                maxLength={255}
+                class="mt-1 block w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              />
+              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                {translateApp(lang, 'profile.publicNameHint')}
+              </p>
+              {updateProfileAction.value?.failed && updateProfileAction.value.fieldErrors?.displayName && (
+                <p class="mt-1 text-sm text-red-600">
+                  {updateProfileAction.value.fieldErrors.displayName}
                 </p>
               )}
             </div>

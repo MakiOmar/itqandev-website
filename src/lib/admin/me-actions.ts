@@ -3,6 +3,7 @@ import { getApiClient } from '../api/client';
 export interface MeUpdatePayload {
   name: string;
   email: string;
+  display_name?: string | null;
 }
 
 export interface MePasswordPayload {

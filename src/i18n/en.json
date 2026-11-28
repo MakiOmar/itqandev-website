@@ -1431,6 +1431,8 @@
     "description": "Manage your account settings and preferences",
     "profileInformation": "Profile Information",
     "fullName": "Full Name",
+    "publicName": "Public name",
+    "publicNameHint": "Shown as the author on blog posts.",
     "emailAddress": "Email Address",
     "role": "Role",
     "profileUpdatedSuccess": "Profile updated successfully",

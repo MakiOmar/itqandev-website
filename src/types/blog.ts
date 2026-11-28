@@ -25,6 +25,7 @@ export interface BlogPost {
     id: number;
     name: string;
     email: string;
+    display_name?: string | null;
   };
   featuredImage?: Media;
   translations?: BlogTranslationRow[];

@@ -635,11 +635,11 @@ export default component$(() => {
                                   })
                                 : translateApp(lang, 'blog.seoLocalesNone')}
                             </span>
-                            {post.author && (
+                            {post.author?.display_name ? (
                               <span class="text-xs text-gray-500 dark:text-gray-400">
-                                {translateApp(lang, 'blog.author', { name: (post.author as any)?.name || 'Unknown' })}
+                                {translateApp(lang, 'blog.author', { name: post.author.display_name })}
                               </span>
-                            )}
+                            ) : null}
                           </div>
                         </div>
                       </div>

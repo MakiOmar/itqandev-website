@@ -34,6 +34,7 @@ Reference guide for Laravel API endpoints expected by Qwik Dashboard.
   "user": {
     "id": 1,
     "name": "John Doe",
+    "display_name": "Jane Author",
     "email": "user@example.com",
     "role": "admin",
     "roles": [{ "id": 1, "name": "admin" }],
@@ -69,6 +70,7 @@ The `token` is a Sanctum personal access token. The Qwik client stores it and se
   "user": {
     "id": 1,
     "name": "John Doe",
+    "display_name": "Jane Author",
     "email": "user@example.com",
     "role": "admin",
     "roles": [{ "id": 1, "name": "admin" }],
@@ -78,6 +80,8 @@ The `token` is a Sanctum personal access token. The Qwik client stores it and se
   }
 }
 ```
+
+`display_name` is the public author name. `PATCH /api/me` accepts `name`, `email`, and optional `display_name` (empty clears it). Blog posts and the `blog_post.author.name` tag publish that value. Changing it bumps the public blog cache.
 
 ### GET `/api/v1/system/health`
 
