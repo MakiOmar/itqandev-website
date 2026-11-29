@@ -4,7 +4,8 @@ import { routeLoader$, routeAction$, Form, zod$, z } from '@builder.io/qwik-city
 import { PageHeader } from '../../../../components/common/PageHeader';
 import { useTranslate, translateApp } from '../../../../lib/i18n/useTranslate';
 import { auth } from '../../../../lib/auth';
-import { runMePasswordUpdateFromBrowser, runMeUpdateFromBrowser } from '../../../../lib/admin/me-actions';
+import { extractCookieHeader, getApiClient } from '../../../../lib/api/client';
+import { runMePasswordUpdateWithClient, runMeUpdateWithClient } from '../../../../lib/admin/me-actions';
 
 /**
  * User profile route loader
@@ -21,18 +22,18 @@ export const useUserProfile = routeLoader$(async ({ cookie }) => {
  * Update profile route action
  */
 export const useUpdateProfile = routeAction$(
-  async (data) => {
-    const result = await runMeUpdateFromBrowser({
+  async (data, { cookie, request, fail }) => {
+    const result = await runMeUpdateWithClient(getApiClient(extractCookieHeader(cookie, request)), {
       name: data.name as string,
       email: data.email as string,
       display_name: data.displayName as string,
     });
 
     if (!result.success) {
-      return {
+      return fail(result.status, {
         success: false,
-        error: result.error ?? 'Failed to update profile',
-      };
+        error: result.error,
+      });
     }
 
     return {
@@ -51,28 +52,28 @@ export const useUpdateProfile = routeAction$(
  * Change password route action
  */
 export const useChangePassword = routeAction$(
-  async (data) => {
+  async (data, { cookie, request, fail }) => {
     const newPassword = data.newPassword as string;
     const confirmPassword = data.confirmPassword as string;
 
     if (newPassword !== confirmPassword) {
-      return {
+      return fail(422, {
         success: false,
         error: 'New passwords do not match',
-      };
+      });
     }
 
-    const result = await runMePasswordUpdateFromBrowser({
+    const result = await runMePasswordUpdateWithClient(getApiClient(extractCookieHeader(cookie, request)), {
       current_password: data.currentPassword as string,
       password: newPassword,
       password_confirmation: confirmPassword,
     });
 
     if (!result.success) {
-      return {
+      return fail(result.status, {
         success: false,
-        error: result.error ?? 'Failed to change password',
-      };
+        error: result.error,
+      });
     }
 
     return {
@@ -140,7 +141,8 @@ export default component$(() => {
                 id="display-name"
                 name="displayName"
                 type="text"
-                value={user.value?.displayName ?? ''}
+                key={user.value?.displayName ?? ''}
+                defaultValue={user.value?.displayName ?? ''}
                 maxLength={255}
                 class="mt-1 block w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
               />

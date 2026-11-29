@@ -1,5 +1,7 @@
 import { getApiClient } from '../api/client';
 
+type MeApiClient = Pick<ReturnType<typeof getApiClient>, 'patch' | 'put'>;
+
 export interface MeUpdatePayload {
   name: string;
   email: string;
@@ -33,23 +35,38 @@ function formatApiError(err: unknown): string {
   return base.slice(0, 400);
 }
 
-export async function runMeUpdateFromBrowser(payload: MeUpdatePayload) {
-  const client = getApiClient(null);
+export type MeUpdateResult =
+  | { success: true; user?: unknown }
+  | { success: false; error: string; status: number };
+
+function errorStatus(err: unknown): number {
+  const status = (err as { status?: number })?.status;
+  return typeof status === 'number' && status >= 400 ? status : 400;
+}
+
+export async function runMeUpdateWithClient(client: MeApiClient, payload: MeUpdatePayload): Promise<MeUpdateResult> {
   try {
     const res = await client.patch<{ user?: unknown }>('/me', payload);
     const body = res.data as { user?: unknown };
-    return { success: true as const, user: body?.user };
+    return { success: true, user: body?.user };
   } catch (err) {
-    return { success: false as const, error: formatApiError(err) };
+    return { success: false, error: formatApiError(err), status: errorStatus(err) };
   }
 }
 
-export async function runMePasswordUpdateFromBrowser(payload: MePasswordPayload) {
-  const client = getApiClient(null);
+export async function runMeUpdateFromBrowser(payload: MeUpdatePayload) {
+  return runMeUpdateWithClient(getApiClient(null), payload);
+}
+
+export async function runMePasswordUpdateWithClient(client: MeApiClient, payload: MePasswordPayload) {
   try {
     await client.put('/me/password', payload);
     return { success: true as const };
   } catch (err) {
-    return { success: false as const, error: formatApiError(err) };
+    return { success: false as const, error: formatApiError(err), status: errorStatus(err) };
   }
+}
+
+export async function runMePasswordUpdateFromBrowser(payload: MePasswordPayload) {
+  return runMePasswordUpdateWithClient(getApiClient(null), payload);
 }
