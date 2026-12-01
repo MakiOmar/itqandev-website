@@ -40,8 +40,10 @@ export const MARKETING_ENDPOINTS = {
   /** GET head data for a content-type single without its own route (addon types); 404 when missing */
   contentSingle: (prefix: string, slug: string) =>
     `/public/content/${encodeURIComponent(prefix)}/${encodeURIComponent(slug)}`,
-  /** GET published paths of enabled addon content types (sitemap) */
+  /** GET published paths of enabled addon content types (JSON; still used by addons/tests) */
   contentSitemap: '/public/content-sitemap',
   /** GET one overlay by id */
   overlay: (id: string | number) => `/public/overlays/${id}`,
 } as const;
+
+/** Full XML sitemap is on the Laravel web root (`/sitemap.xml`), proxied by `src/routes/sitemap.xml`. */
