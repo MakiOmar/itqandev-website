@@ -646,6 +646,7 @@
     "publish": "النشر",
     "deleteConfirm": "هل أنت متأكد من حذف هذه المقالة؟",
     "noPosts": "لا توجد مقالات",
+    "loadFailed": "تعذر تحميل المقالات.",
     "author": "الكاتب: {{name}}",
     "seoLocalesCount": "SEO · {{count}} لغات",
     "seoLocalesNone": "SEO · لا يوجد",

@@ -1,9 +1,9 @@
 /**
  * Admin-only CSS — linked via admin layout `?url` (never merge with site.css).
- * foundation.css reference: dark/light variants + tokens without emitting the reset.
- * Full `tailwindcss` + source(none) so @plugin forms/typography emit correctly.
+ * Emit foundation.css (fonts, borders, tokens, dark/light variants). `reference` skips those rules.
+ * Full `tailwindcss` + source(none) so plugins emit.
  */
-@import './foundation.css' reference;
+@import './foundation.css';
 @import 'tailwindcss' source(none);
 @import './kit-primary-scale.css';
 @config '../../tailwind.admin.config.js';

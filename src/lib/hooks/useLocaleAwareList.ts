@@ -7,6 +7,7 @@ import { uiLangFromUrlPathname, uiLangPrefixFromPathname } from '../i18n/ui-loca
 interface UseLocaleAwareListResult<T> {
   items: Signal<T[]>;
   loading: Signal<boolean>;
+  error: Signal<string | null>;
   refetch: QRL<(locale: string) => Promise<void>>;
 }
 
@@ -33,6 +34,7 @@ export function useLocaleAwareList<T>(
   const initialSnapshot = initialLoader.value;
   const items = useSignal<T[]>(Array.isArray(initialSnapshot) ? [...initialSnapshot] : []);
   const loading = useSignal(false);
+  const error = useSignal<string | null>(null);
   const lastFetchedLocale = useSignal<string | null>(null);
   const lastPathname = useSignal<string | null>(null);
   const fetchGeneration = useSignal(0);
@@ -53,6 +55,7 @@ export function useLocaleAwareList<T>(
     const loc = String(explicitLocale || 'en').toLowerCase();
     const generation = ++fetchGeneration.value;
     loading.value = true;
+    error.value = null;
     items.value = [];
     try {
       const next = await fetchForLocale$(loc);
@@ -61,6 +64,15 @@ export function useLocaleAwareList<T>(
       }
       items.value = next;
       lastFetchedLocale.value = loc;
+    } catch (caught) {
+      if (generation !== fetchGeneration.value) {
+        return;
+      }
+      const message =
+        caught && typeof caught === 'object' && 'message' in caught && typeof caught.message === 'string'
+          ? caught.message
+          : '';
+      error.value = message || 'Failed to load';
     } finally {
       if (generation === fetchGeneration.value) {
         loading.value = false;
@@ -88,5 +100,5 @@ export function useLocaleAwareList<T>(
     void refetch(urlLocale);
   });
 
-  return { items, loading, refetch };
+  return { items, loading, error, refetch };
 }

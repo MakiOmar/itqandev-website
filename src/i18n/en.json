@@ -646,6 +646,7 @@
     "publish": "Publish",
     "deleteConfirm": "Are you sure you want to delete this post?",
     "noPosts": "No posts",
+    "loadFailed": "Could not load posts.",
     "author": "Author: {{name}}",
     "seoLocalesCount": "SEO · {{count}} locales",
     "seoLocalesNone": "SEO · none",

@@ -95,7 +95,7 @@ export default component$(() => {
     deleteConfirm: translateApp(lang, 'blog.deleteConfirm'),
   };
 
-  const { items: posts, loading, refetch } = useLocaleAwareList<BlogPost>(
+  const { items: posts, loading, error: listError, refetch } = useLocaleAwareList<BlogPost>(
     postsLoader,
     $((loc) => {
       const apiClient = getApiClient(undefined, loc);
@@ -197,6 +197,10 @@ export default component$(() => {
           {loading.value ? (
             <div class="py-8 text-center text-gray-500 dark:text-gray-400">
               <LoadingSpinner />
+            </div>
+          ) : listError.value ? (
+            <div class="py-8 text-center text-red-600 dark:text-red-400">
+              {translateApp(lang, 'blog.loadFailed')}
             </div>
           ) : posts.value.length === 0 ? (
             <div class="py-8 text-center text-gray-500 dark:text-gray-400">{translateApp(lang, 'blog.noPosts')}</div>
