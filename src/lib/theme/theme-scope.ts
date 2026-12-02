@@ -3,7 +3,12 @@
  * canvas wrapper when the editor previews the other mode. The nearest `.light` / `.dark` wins.
  */
 
-/** Matches an element in dark mode unless a `.light` scope sits between it and the outer `.dark`. */
+/**
+ * Matches an element in dark mode unless a `.light` scope sits between it and the outer `.dark`.
+ * Tailwind's variant in foundation.css uses `:is()` for the same match so dark utilities outrank
+ * base utilities from a stylesheet loaded later. `:where()` here is only for generated selectors
+ * that already include an id.
+ */
 export const DARK_SCOPE_SELECTOR = ':where(.dark, .dark *):not(:where(.dark .light, .dark .light *))';
 
 export type ThemeMode = 'light' | 'dark';

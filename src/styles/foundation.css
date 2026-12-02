@@ -3,9 +3,14 @@
  * FOUC / public shell: inlined in RouterHead (lib/perf/critical-css.ts).
  */
 
-/* Nearest theme scope wins: a `.light` scope inside `.dark` (builder canvas preview) cancels dark, and vice versa. */
-@custom-variant dark (&:where(.dark, .dark *):not(:where(.dark .light, .dark .light *)));
-@custom-variant light (&:where(.light, .light *):not(:where(.light .dark, .light .dark *)));
+/*
+ * Nearest theme scope wins: a `.light` scope inside `.dark` (builder canvas preview) cancels dark, and vice versa.
+ * `:is()` keeps the dark/light utility more specific than the base utility. `:where()` has zero specificity,
+ * so a later stylesheet's `.bg-white/80` (site.css is also linked on the dashboard) was painting over
+ * `dark:bg-slate-800/80` and leaving the sidebar light in dark mode.
+ */
+@custom-variant dark (&:is(.dark, .dark *):not(:where(.dark .light, .dark .light *)));
+@custom-variant light (&:is(.light, .light *):not(:where(.light .dark, .light .dark *)));
 
 *,
 *::before,
