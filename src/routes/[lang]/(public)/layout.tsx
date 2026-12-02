@@ -1,4 +1,4 @@
-import '~/styles/site.css';
+import siteCssUrl from '~/styles/site.css?url';
 import { component$, Slot, useContextProvider, useSignal, useTask$ } from '@builder.io/qwik';
 import type { DocumentHead, RequestHandler } from '@builder.io/qwik-city';
 import { routeLoader$, useLocation } from '@builder.io/qwik-city';
@@ -229,10 +229,14 @@ export const head: DocumentHead = ({ resolveValue, head: routeHead, params, url 
           siteLanguageCodes,
           xDefaultLang: speakConfig.defaultLocale.lang,
         });
-    const links = [...(icon ? [icon] : []), ...hreflang];
+    const links = [
+      { rel: 'stylesheet', href: siteCssUrl },
+      ...(icon ? [icon] : []),
+      ...hreflang,
+    ];
     return {
       ...(meta.length ? { meta } : {}),
-      ...(links.length ? { links } : {}),
+      links,
       // RouterHead's theme bootstrap reads this before first paint
       frontmatter: { defaultTheme: shell.branding?.default_theme },
     };

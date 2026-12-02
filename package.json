@@ -41,10 +41,12 @@
   "type": "module",
   "scripts": {
     "build": "qwik build",
-    "build.client": "vite build",
+    "build.client": "vite build && node scripts/check-public-css-budget.mjs",
     "build.preview": "vite build --ssr src/entry.preview.tsx",
     "build.server": "qwik check-client src dist && vite build -c adapters/node-server/vite.config.ts",
     "build.types": "tsc --incremental --noEmit",
+    "check.css-budget": "node scripts/check-public-css-budget.mjs",
+
     "deploy": "echo 'Run \"npm run qwik add\" to install a server adapter'",
     "dev": "vite --mode ssr",
     "dev.debug": "node --inspect-brk ./node_modules/vite/bin/vite.js --mode ssr --force",

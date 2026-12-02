@@ -1,4 +1,4 @@
-import '~/styles/site.css';
+import siteCssUrl from '~/styles/site.css?url';
 import { component$, useContext, useSignal, useVisibleTask$ } from '@builder.io/qwik';
 import { AdminSessionContext } from '~/stores/admin-session-context';
 import type { DocumentHead, RequestHandler } from '@builder.io/qwik-city';
@@ -43,6 +43,7 @@ export const onRequest: RequestHandler = ({ headers }) => {
 export const head: DocumentHead = {
   title: 'Builder preview',
   meta: [{ name: 'robots', content: 'noindex, nofollow' }],
+  links: [{ rel: 'stylesheet', href: siteCssUrl }],
 };
 
 export default component$(() => {

@@ -313,13 +313,18 @@ Configuration is merged in this order (highest to lowest priority):
 
 ## Stylesheets (marketing vs admin)
 
-Public pages load **`src/styles/site.css`** from `src/routes/[lang]/(public)/layout.tsx` (marketing Tailwind scan only; no typography/forms plugins). Long-form content uses the `.article-content` class in `site.css`, not `@tailwindcss/typography`.
+Public pages link **`src/styles/site.css`** via `?url` from `src/routes/[lang]/(public)/layout.tsx` (and the static `404` / builder-preview routes). Admin links **`src/styles/admin.css`** the same way from the admin layout. Using `?url` keeps the two sheets as separate hashed assets so public HTML never downloads dashboard utilities.
 
-Admin routes load **`src/styles/admin.css`** from `src/routes/[lang]/admin/layout.tsx` — a **delta** that `@reference`s `site.css` (no second copy of foundation/Tailwind base) and adds `@tailwindcss/forms` + typography for dashboard.
+Tailwind **v4 ignores** a JS `content` array. Scan roots live in the CSS files:
+
+- **`site.css`:** `@import 'tailwindcss' source(none)` plus `@source` for marketing components, `lib/marketing`, public routes (with `@source not` on `routes/**/admin`), common/perf/router-head, and `root.tsx`. No typography/forms plugins. Long-form content uses `.article-content` in `site.css`.
+- **`admin.css`:** `@import 'tailwindcss' source(none)` with `@source` for admin/dashboard/common/marketing (builder canvas) paths, plus `@tailwindcss/forms` and typography. It `@import`s `foundation.css` as `reference` only (variants/tokens, no second reset).
 
 Shared tokens and reset live in **`src/styles/foundation.css`**. Critical first paint CSS remains inline in `RouterHead` (`lib/perf/critical-css.ts`).
 
-Configs: `tailwind.site.config.js`, `tailwind.admin.config.js` (theme in `tailwind.shared.js`).
+Theme only: `tailwind.site.config.js`, `tailwind.admin.config.js` (shared theme in `tailwind.shared.js`).
+
+**Size budget:** after `npm run build.client`, run **`npm run check.css-budget`**. It fails if `dist/assets/*-site.css` exceeds **160_000** bytes (~15% above the post-scan-lock size). Raise the constant in `scripts/check-public-css-budget.mjs` only when a deliberate public CSS growth is measured.
 
 **Browser baseline:** `browserslist` in `package.json` (Chrome/Edge 111+, Firefox 128+, Safari/iOS 16.4+) matches Tailwind v4's minimum and drives `autoprefixer`, so no prefixes are emitted for browsers the site cannot run on anyway. `-webkit-text-size-adjust: 100%` (stops iOS Safari enlarging text in landscape) stays on purpose; Firefox logs it as dropped, which is harmless. Use `-webkit-line-clamp` only (no unprefixed `line-clamp`) — every supported browser handles the prefixed form.
 

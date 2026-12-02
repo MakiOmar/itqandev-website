@@ -1,3 +1,4 @@
+import siteCssUrl from '~/styles/site.css?url';
 import { component$, useContextProvider, useSignal } from '@builder.io/qwik';
 import type { DocumentHead, RequestHandler } from '@builder.io/qwik-city';
 import { routeLoader$, useLocation } from '@builder.io/qwik-city';
@@ -114,4 +115,5 @@ export const head: DocumentHead = {
       content: 'noindex, follow',
     },
   ],
+  links: [{ rel: 'stylesheet', href: siteCssUrl }],
 };

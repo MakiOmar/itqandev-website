@@ -1,4 +1,4 @@
-import '~/styles/admin.css';
+import adminCssUrl from '~/styles/admin.css?url';
 import { component$, Slot, useContextProvider } from '@builder.io/qwik';
 import type { DocumentHead, RequestHandler } from '@builder.io/qwik-city';
 import { routeLoader$, useLocation } from '@builder.io/qwik-city';
@@ -50,7 +50,7 @@ export const head: DocumentHead = ({ resolveValue }) => {
   }
   return {
     meta: [{ name: 'robots', content: 'noindex, nofollow' }],
-    ...(icon ? { links: [icon] } : {}),
+    links: [{ rel: 'stylesheet', href: adminCssUrl }, ...(icon ? [icon] : [])],
     frontmatter: { defaultTheme },
   };
 };

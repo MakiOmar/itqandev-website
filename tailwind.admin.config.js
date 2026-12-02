@@ -1,15 +1,10 @@
 /**
- * Tailwind scan paths for admin dashboard only (loaded via admin layout).
+ * Admin dashboard theme. Scan paths live in src/styles/admin.css (@source);
+ * Tailwind v4 ignores a JS `content` array here.
  */
 import { sharedTailwindTheme } from './tailwind.shared.js';
 
 /** @type {import('tailwindcss').Config} */
 export default {
   ...sharedTailwindTheme,
-  content: [
-    './src/routes/[lang]/admin/**/*.{js,ts,tsx}',
-    './src/components/admin/**/*.{js,ts,tsx}',
-    './src/components/dashboard/**/*.{js,ts,tsx}',
-    './src/components/common/**/*.{js,ts,tsx}',
-  ],
 };

@@ -1,12 +1,20 @@
 /**
- * Admin-only CSS delta — do not re-import tailwindcss or foundation (see site.css).
+ * Admin-only CSS — linked via admin layout `?url` (never merge with site.css).
+ * foundation.css reference: dark/light variants + tokens without emitting the reset.
+ * Full `tailwindcss` + source(none) so @plugin forms/typography emit correctly.
  */
-@import './site.css' reference;
-@import 'tailwindcss/utilities';
+@import './foundation.css' reference;
+@import 'tailwindcss' source(none);
 @import './kit-primary-scale.css';
 @config '../../tailwind.admin.config.js';
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
+@source '../routes';
+@source '../components/admin';
+@source '../components/dashboard';
+@source '../components/common';
+@source '../components/marketing';
+@source '../lib/marketing';
 
 html[dir='rtl'] aside.fixed.z-50,
 html[dir='rtl'] aside[class*='fixed'][class*='z-50'] {

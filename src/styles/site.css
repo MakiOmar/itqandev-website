@@ -1,12 +1,20 @@
 /**
  * Public marketing CSS — (public)/layout.tsx only.
+ * Tailwind v4 ignores the JS `content` array; scan only marketing sources.
  */
 @import './foundation.css';
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
 @import './kit-primary-scale.css';
 @config '../../tailwind.site.config.js';
-@source not '../routes/[lang]/(public)/blog/[slug]';
-@source not '../routes/[lang]/(public)/work/[slug]';
+@source '../components/marketing';
+@source '../components/common';
+@source '../components/perf';
+@source '../components/router-head';
+@source '../components/navigation-indicator';
+@source '../lib/marketing';
+@source '../routes';
+@source not '../routes/**/admin';
+@source '../root.tsx';
 
 /* Marketing page chrome */
 body {
