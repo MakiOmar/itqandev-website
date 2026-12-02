@@ -9,6 +9,7 @@ import { jsonLdScript } from '~/lib/seo/json-ld';
 import { seoSectionLabel } from '~/lib/seo/section-labels';
 import { marketingEntityDetailHead } from '~/lib/marketing/marketing-entity-document-head';
 import { getBlogPostBySlug } from '~/lib/marketing/content-layer';
+import { MarketingApiError } from '~/lib/marketing/api-client';
 import { marketingApiPageOriginMismatch } from '~/lib/marketing/api-client';
 import type { BlogPost } from '~/lib/marketing/types';
 import { marketingRoutes } from '~/lib/marketing/constants';
@@ -56,13 +57,19 @@ export const useBlogPost = routeLoader$(async ({ params, fail, request }) => {
   const cookie = request.headers.get('cookie') || '';
   const uiLocale = uiLocaleFromPublicRoute(cookie, params.lang, request.url);
   const forwardAuthorization = request.headers.get('authorization') || '';
-  const post = await getBlogPostBySlug(slug, uiLocale, {
-    forwardCookies: cookie || undefined,
-    forwardAuthorization: forwardAuthorization.trim() !== '' ? forwardAuthorization : undefined,
-    forwardDocumentUrl: request.url,
-  });
-  if (post) {
-    return post;
+  try {
+    const post = await getBlogPostBySlug(slug, uiLocale, {
+      forwardCookies: cookie || undefined,
+      forwardAuthorization: forwardAuthorization.trim() !== '' ? forwardAuthorization : undefined,
+      forwardDocumentUrl: request.url,
+    });
+    if (post) {
+      return post;
+    }
+  } catch (e) {
+    if (e instanceof MarketingApiError && e.status === 410) {
+      return fail(410, { message: 'Blog post removed' });
+    }
   }
 
   if (marketingApiPageOriginMismatch(request.url)) {

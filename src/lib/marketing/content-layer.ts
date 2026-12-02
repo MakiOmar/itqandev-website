@@ -6,7 +6,7 @@
 
 import type { CaseStudy, BlogPost, Testimonial, SiteContent, Service } from './types';
 import { mapMarketingSeoMetaFromApi } from './seo-snippet';
-import { getMarketingApiBaseUrl, marketingFetch, marketingGet, type MarketingFetchContext } from './api-client';
+import { getMarketingApiBaseUrl, MarketingApiError, marketingFetch, marketingGet, type MarketingFetchContext } from './api-client';
 import { MARKETING_ENDPOINTS } from './endpoints';
 import { isDevSsrMarketingFetchFailure } from './ssr-api-reachability';
 
@@ -804,7 +804,10 @@ export async function getBlogPostBySlug(
       if (data && typeof data === 'object' && !Array.isArray(data)) {
         return mapPublicBlogPostRecord(data as Record<string, unknown>);
       }
-    } catch {
+    } catch (e) {
+      if (e instanceof MarketingApiError && e.status === 410) {
+        throw e;
+      }
       return null;
     }
     return null;
@@ -818,7 +821,10 @@ export async function getBlogPostBySlug(
         fetchContext,
       );
       return data && typeof data === 'object' ? mapPublicBlogPostRecord(data) : null;
-    } catch {
+    } catch (e) {
+      if (e instanceof MarketingApiError && e.status === 410) {
+        throw e;
+      }
       return null;
     }
   }
