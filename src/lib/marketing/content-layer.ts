@@ -786,6 +786,13 @@ export async function getBlogPostsPage(
   };
 }
 
+/** 404 and 410 must reach the route loader so it can set the document status. */
+function rethrowBlogHttpStatus(e: unknown): void {
+  if (e instanceof MarketingApiError && (e.status === 404 || e.status === 410)) {
+    throw e;
+  }
+}
+
 /** Get a single blog post by slug. */
 export async function getBlogPostBySlug(
   slug: string,
@@ -805,9 +812,7 @@ export async function getBlogPostBySlug(
         return mapPublicBlogPostRecord(data as Record<string, unknown>);
       }
     } catch (e) {
-      if (e instanceof MarketingApiError && e.status === 410) {
-        throw e;
-      }
+      rethrowBlogHttpStatus(e);
       return null;
     }
     return null;
@@ -822,9 +827,7 @@ export async function getBlogPostBySlug(
       );
       return data && typeof data === 'object' ? mapPublicBlogPostRecord(data) : null;
     } catch (e) {
-      if (e instanceof MarketingApiError && e.status === 410) {
-        throw e;
-      }
+      rethrowBlogHttpStatus(e);
       return null;
     }
   }

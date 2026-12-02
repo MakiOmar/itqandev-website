@@ -52,7 +52,7 @@ function isDeferredCrossOriginPayload(v: unknown): v is DeferredCrossOriginPaylo
   );
 }
 
-export const useBlogPost = routeLoader$(async ({ params, fail, request }) => {
+export const useBlogPost = routeLoader$(async ({ params, fail, request, status }) => {
   const slug = params.slug;
   const cookie = request.headers.get('cookie') || '';
   const uiLocale = uiLocaleFromPublicRoute(cookie, params.lang, request.url);
@@ -67,8 +67,17 @@ export const useBlogPost = routeLoader$(async ({ params, fail, request }) => {
       return post;
     }
   } catch (e) {
-    if (e instanceof MarketingApiError && e.status === 410) {
-      return fail(410, { message: 'Blog post removed' });
+    if (e instanceof MarketingApiError && (e.status === 404 || e.status === 410)) {
+      // fail() is not reached for cross-origin SSR (itqandev.com → base.itqandev.com),
+      // and that path used to leave the document at HTTP 200.
+      status(e.status);
+      if (e.status === 410) {
+        return fail(410, { message: 'Blog post removed' });
+      }
+      if (!marketingApiPageOriginMismatch(request.url)) {
+        return fail(404, { message: 'Blog post not found' });
+      }
+      return { _deferredCrossOrigin: true, slug, uiLocale } satisfies DeferredCrossOriginPayload;
     }
   }
 
@@ -76,6 +85,7 @@ export const useBlogPost = routeLoader$(async ({ params, fail, request }) => {
     return { _deferredCrossOrigin: true, slug, uiLocale } satisfies DeferredCrossOriginPayload;
   }
 
+  status(404);
   return fail(404, { message: 'Blog post not found' });
 });
 
