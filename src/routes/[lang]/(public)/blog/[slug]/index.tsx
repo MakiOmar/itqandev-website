@@ -8,6 +8,7 @@ import { buildCanonicalHref, getPublicSiteBaseUrl } from '~/lib/seo/canonical-ur
 import { jsonLdScript } from '~/lib/seo/json-ld';
 import { seoSectionLabel } from '~/lib/seo/section-labels';
 import { marketingEntityDetailHead } from '~/lib/marketing/marketing-entity-document-head';
+import { blogDocumentMiss } from '~/lib/marketing/blog-document-status';
 import { getBlogPostBySlug } from '~/lib/marketing/content-layer';
 import { MarketingApiError } from '~/lib/marketing/api-client';
 import { marketingApiPageOriginMismatch } from '~/lib/marketing/api-client';
@@ -68,20 +69,20 @@ export const useBlogPost = routeLoader$(async ({ params, fail, request, status }
     }
   } catch (e) {
     if (e instanceof MarketingApiError && (e.status === 404 || e.status === 410)) {
-      // fail() is not reached for cross-origin SSR (itqandev.com → base.itqandev.com),
-      // and that path used to leave the document at HTTP 200.
-      status(e.status);
-      if (e.status === 410) {
+      const miss = blogDocumentMiss(e.status, marketingApiPageOriginMismatch(request.url));
+      if (miss === 'gone') {
+        status(410);
         return fail(410, { message: 'Blog post removed' });
       }
-      if (!marketingApiPageOriginMismatch(request.url)) {
-        return fail(404, { message: 'Blog post not found' });
+      if (miss === 'defer') {
+        return { _deferredCrossOrigin: true, slug, uiLocale } satisfies DeferredCrossOriginPayload;
       }
-      return { _deferredCrossOrigin: true, slug, uiLocale } satisfies DeferredCrossOriginPayload;
+      status(404);
+      return fail(404, { message: 'Blog post not found' });
     }
   }
 
-  if (marketingApiPageOriginMismatch(request.url)) {
+  if (blogDocumentMiss(null, marketingApiPageOriginMismatch(request.url)) === 'defer') {
     return { _deferredCrossOrigin: true, slug, uiLocale } satisfies DeferredCrossOriginPayload;
   }
 
@@ -370,6 +371,11 @@ export const head: DocumentHead = ({ resolveValue, url }) => {
   const brandName = publicSiteName(shell.branding);
   try {
     const raw = resolveValue(useBlogPost) as unknown;
+    // Cross-origin deferral is HTTP 200. Do not label it as a 404 or noindex it;
+    // the browser still has to load the post, and a noindex here would stick.
+    if (isDeferredCrossOriginPayload(raw)) {
+      return { title: brandName };
+    }
     if (!isBlogPostValue(raw)) {
       return {
         title: `404 | ${brandName}`,
