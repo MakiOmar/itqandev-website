@@ -313,7 +313,9 @@ Configuration is merged in this order (highest to lowest priority):
 
 ## Stylesheets (marketing vs admin)
 
-Public pages link **`src/styles/site.css`** via `?url` from `src/routes/[lang]/(public)/layout.tsx` (and the static `404` / builder-preview routes). Admin links **`src/styles/admin.css`** the same way from the admin layout. Using `?url` keeps the two sheets as separate hashed assets so public HTML never downloads dashboard utilities.
+Public pages link **`src/styles/site.css`** via `?url` from `src/routes/[lang]/(public)/layout.tsx` (and the static `404` / builder-preview routes). Admin links **`src/styles/admin.css`** the same way from the admin layout. Using `?url` keeps the two sheets as separate hashed assets.
+
+Qwik still registers every CSS asset as a **global** SSR injection, and the SSR/preview build embeds a scoped temp copy (`vite-plugin-qwik-q-manifest-*.json` under the OS temp dir), not only `dist/q-manifest.json`. The Vite plugin **`credocode-strip-global-css-injections`** (and `scripts/strip-global-css-injections.mjs` in `build.client`) strips `*-admin.css`, `*-site.css`, and Pickr/`monolith` from both. Layouts keep linking site/admin through `DocumentHead`; Pickr loads its theme on first open. Component sheets such as `*-style.css` stay injected. `check-public-css-budget` fails if those layout/lazy sheets leak back into `dist/q-manifest.json` injections.
 
 Tailwind **v4 ignores** a JS `content` array. Scan roots live in the CSS files:
 

@@ -6,10 +6,101 @@ import { defineConfig, loadEnv, type Plugin, type UserConfig } from "vite";
 import { qwikVite } from "@builder.io/qwik/optimizer";
 import { qwikCity } from "@builder.io/qwik-city/vite";
 import tsconfigPaths from "vite-tsconfig-paths";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import pkg from "./package.json";
 import { itqandevAddons } from "./scripts/vite-addons-plugin.mjs";
 
 const addonsPlugin = itqandevAddons({ root: process.cwd() });
+
+type ManifestInjection = { attributes?: Record<string, string> };
+type QwikManifest = { injections?: ManifestInjection[] };
+
+/** Set inside defineConfig when this Vite process is a production client build. */
+let isClientBuildActive = false;
+
+function isLayoutOrLazyCssHref(href: string | undefined): boolean {
+  if (!href) return false;
+  const file = href.split("/").pop() || href;
+  return (
+    file.endsWith("-admin.css") ||
+    file.endsWith("-site.css") ||
+    file.includes("monolith.min.css") ||
+    /pickr/i.test(file)
+  );
+}
+
+function stripManifestInjections(manifest: QwikManifest): number {
+  const before = Array.isArray(manifest.injections) ? manifest.injections : [];
+  const after = before.filter((item) => {
+    const attrs = item?.attributes;
+    return !(
+      isLayoutOrLazyCssHref(attrs?.href) || isLayoutOrLazyCssHref(attrs?.["data-src"])
+    );
+  });
+  const removed = before.length - after.length;
+  if (removed > 0) {
+    manifest.injections = after;
+  }
+  return removed;
+}
+
+function stripManifestFile(filePath: string): number {
+  if (!fs.existsSync(filePath)) return 0;
+  const manifest = JSON.parse(fs.readFileSync(filePath, "utf8")) as QwikManifest;
+  const removed = stripManifestInjections(manifest);
+  if (removed > 0) {
+    fs.writeFileSync(filePath, JSON.stringify(manifest));
+  }
+  return removed;
+}
+
+/**
+ * Qwik injects every CSS asset globally and copies that list into a temp manifest the SSR
+ * build embeds. Strip layout/lazy sheets from both dist and the temp file so DocumentHead
+ * (site/admin) and on-demand Pickr CSS own those loads. See strip-global-css-injections.mjs.
+ */
+function stripGlobalCssInjectionsPlugin(): Plugin {
+  return {
+    name: "credocode-strip-global-css-injections",
+    apply: "build",
+    enforce: "post",
+    generateBundle: {
+      order: "post",
+      handler(_options, bundle) {
+        if (!isClientBuildActive) return;
+        const asset = bundle["q-manifest.json"];
+        if (!asset || asset.type !== "asset") return;
+        const source =
+          typeof asset.source === "string"
+            ? asset.source
+            : Buffer.isBuffer(asset.source)
+              ? asset.source.toString("utf8")
+              : null;
+        if (!source) return;
+        const manifest = JSON.parse(source) as QwikManifest;
+        if (stripManifestInjections(manifest) > 0) {
+          asset.source = JSON.stringify(manifest);
+        }
+      },
+    },
+    closeBundle: {
+      order: "post",
+      sequential: true,
+      handler() {
+        if (!isClientBuildActive) return;
+        stripManifestFile(path.resolve("dist/q-manifest.json"));
+        // SSR/preview embeds this temp copy (package name as scope), not dist/.
+        for (const name of fs.readdirSync(os.tmpdir())) {
+          if (name.startsWith("vite-plugin-qwik-q-manifest") && name.endsWith(".json")) {
+            stripManifestFile(path.join(os.tmpdir(), name));
+          }
+        }
+      },
+    },
+  };
+}
 
 const VITE_CLIENT_TAG = '<script type="module" src="/@vite/client"></script>';
 
@@ -171,6 +262,7 @@ export default defineConfig(({ command, mode, isSsrBuild }): UserConfig => {
     command === "build" &&
     !isSsrBuild &&
     !isAdapterServerBuild;
+  isClientBuildActive = isClientBuild;
   const isDevServer = command === "serve";
 
   return {
@@ -185,6 +277,7 @@ export default defineConfig(({ command, mode, isSsrBuild }): UserConfig => {
         // Production keeps default client navigation.
         experimental: isDevServer ? ["noSPA"] : undefined,
       }),
+      stripGlobalCssInjectionsPlugin(),
       viteClientFirstPlugin(),
       tsconfigPaths({ root: "." }),
     ],

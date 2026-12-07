@@ -41,7 +41,7 @@
   "type": "module",
   "scripts": {
     "build": "qwik build",
-    "build.client": "vite build && node scripts/check-public-css-budget.mjs",
+    "build.client": "vite build && node scripts/strip-global-css-injections.mjs && node scripts/check-public-css-budget.mjs",
     "build.preview": "vite build --ssr src/entry.preview.tsx",
     "build.server": "qwik check-client src dist && vite build -c adapters/node-server/vite.config.ts",
     "build.types": "tsc --incremental --noEmit",
