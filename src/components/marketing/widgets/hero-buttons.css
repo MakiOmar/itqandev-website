@@ -31,7 +31,7 @@
   --hb-color: var(--s-btn-primary-color, var(--hb-d-color));
   --hb-bg: var(--s-btn-primary-bg, var(--hb-d-bg));
   --hb-border: var(--s-btn-primary-border-color, var(--hb-d-border));
-  --hb-hover-color: var(--s-btn-primary-hover-color, var(--hb-color));
+  --hb-hover-color: var(--s-btn-primary-hover-color, var(--hb-d-hover-color, var(--hb-color)));
   --hb-hover-bg: var(--s-btn-primary-hover-bg, var(--hb-d-hover-bg));
   --hb-hover-border: var(--s-btn-primary-hover-border-color, var(--hb-border));
   --hb-bw: var(--s-btn-primary-border-width, var(--hb-d-bw));
@@ -93,7 +93,7 @@
     --hb-color: var(--s-btn-primary-color-md, var(--hb-d-color));
     --hb-bg: var(--s-btn-primary-bg-md, var(--hb-d-bg));
     --hb-border: var(--s-btn-primary-border-color-md, var(--hb-d-border));
-    --hb-hover-color: var(--s-btn-primary-hover-color-md, var(--hb-color));
+    --hb-hover-color: var(--s-btn-primary-hover-color-md, var(--hb-d-hover-color, var(--hb-color)));
     --hb-hover-bg: var(--s-btn-primary-hover-bg-md, var(--hb-d-hover-bg));
     --hb-hover-border: var(--s-btn-primary-hover-border-color-md, var(--hb-border));
     --hb-bw: var(--s-btn-primary-border-width-md, var(--hb-d-bw));
@@ -134,7 +134,7 @@
     --hb-color: var(--s-btn-primary-color-lg, var(--hb-d-color));
     --hb-bg: var(--s-btn-primary-bg-lg, var(--hb-d-bg));
     --hb-border: var(--s-btn-primary-border-color-lg, var(--hb-d-border));
-    --hb-hover-color: var(--s-btn-primary-hover-color-lg, var(--hb-color));
+    --hb-hover-color: var(--s-btn-primary-hover-color-lg, var(--hb-d-hover-color, var(--hb-color)));
     --hb-hover-bg: var(--s-btn-primary-hover-bg-lg, var(--hb-d-hover-bg));
     --hb-hover-border: var(--s-btn-primary-hover-border-color-lg, var(--hb-border));
     --hb-bw: var(--s-btn-primary-border-width-lg, var(--hb-d-bw));

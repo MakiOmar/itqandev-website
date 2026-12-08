@@ -2,12 +2,17 @@ import { DARK_SCOPE_SELECTOR } from '~/lib/theme/theme-scope';
 import {
   BUTTON_PARTS,
   CASE_CARD_STYLE_KEYS,
+  CONTRAST_PAIRS,
   FLOATING_STYLE_KEYS,
   HERO_STYLE_KEYS,
   LIST_STYLE_KEYS,
   LOGO_STYLE_KEYS,
   TESTIMONIAL_STYLE_KEYS,
+  bestTextOn,
+  contrastRatio,
   cssSafeBlockId,
+  isOrange,
+  orangeSafeText,
   type BuilderStyles,
   type StyleBag,
   type StyleShadow,
@@ -104,10 +109,27 @@ function darkValueCss(key: string, value: unknown): string | null {
  * element's HTML id (`builderNodeDomId`).
  */
 export function builderDarkStyleCss(domId: string, styles?: BuilderStyles | null): string | null {
-  const decls: string[] = [];
+  const overrides = new Map<string, string>();
   for (const [key, value] of Object.entries(darkStyleBag(styles))) {
     const css = darkValueCss(key, value);
-    if (css === null) continue;
+    if (css !== null) overrides.set(key, css);
+  }
+  // Same orange contrast guard as the light vars: a dark-mode orange background keeps readable text.
+  for (const [bgKey, colorKey] of CONTRAST_PAIRS) {
+    if (colorKey.includes('hover')) continue;
+    const fixed = orangeSafeText(overrides.get(bgKey), overrides.get(colorKey));
+    if (fixed) overrides.set(colorKey, fixed);
+  }
+  for (const [bgKey, colorKey] of CONTRAST_PAIRS) {
+    if (!colorKey.includes('hover')) continue;
+    const bg = overrides.get(bgKey);
+    if (!bg || !isOrange(bg)) continue;
+    const saved = overrides.get(colorKey);
+    if (saved && (contrastRatio(bg, saved) ?? 0) >= 4.5) continue;
+    overrides.set(colorKey, bestTextOn(bg));
+  }
+  const decls: string[] = [];
+  for (const [key, css] of overrides) {
     const name = `--s-${key.replace(/_/g, '-')}`;
     decls.push(`${name}:${css}!important`, `${name}-md:${css}!important`, `${name}-lg:${css}!important`);
   }

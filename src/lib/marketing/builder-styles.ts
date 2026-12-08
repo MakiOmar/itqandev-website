@@ -501,6 +501,145 @@ function settingsFallbackBag(settings?: Record<string, unknown> | null): StyleBa
   return bag;
 }
 
+/* ---------------------------------------------------------------------------------------------
+ * Orange contrast guard.
+ * Style-tab colours are saved per block, so an orange brand fill can keep a white label from an
+ * older palette (white on #f59e0b is 2.15:1; WCAG AA needs 4.5:1 for text). Rewrite failing pairs
+ * when emitting CSS vars so every builder page, locale, breakpoint and hover state agrees without
+ * editing stored block JSON. Custom CSS (Advanced → CSS) is handled separately below.
+ * ------------------------------------------------------------------------------------------- */
+
+/** Near-black label used on orange (8.26:1 on #f59e0b). */
+export const TEXT_ON_ORANGE = '#111827';
+
+/** `background → text` pairs the guard checks (Style-tab button / nav / badge / CTA groups). */
+export const CONTRAST_PAIRS: readonly (readonly [string, string])[] = [
+  ['btn_primary_bg', 'btn_primary_color'],
+  ['btn_primary_hover_bg', 'btn_primary_hover_color'],
+  ['btn_secondary_bg', 'btn_secondary_color'],
+  ['btn_secondary_hover_bg', 'btn_secondary_hover_color'],
+  ['btn_card_bg', 'btn_card_color'],
+  ['btn_card_hover_bg', 'btn_card_hover_color'],
+  ['nav_bg', 'nav_color'],
+  ['nav_hover_bg', 'nav_hover_color'],
+  ['tab_active_bg', 'tab_active_color'],
+  ['tab_hover_bg', 'tab_hover_color'],
+  ['badge_bg', 'badge_color'],
+  ['card_bg', 'title_color'],
+  ['card_bg', 'subtitle_color'],
+];
+
+function hexToRgb(hex: string): [number, number, number] | null {
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return null;
+  const body = m[1].length === 3 ? m[1].split('').map((c) => c + c).join('') : m[1];
+  return [parseInt(body.slice(0, 2), 16), parseInt(body.slice(2, 4), 16), parseInt(body.slice(4, 6), 16)];
+}
+
+function channelLuminance(c: number): number {
+  const s = c / 255;
+  return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+}
+
+/** WCAG 2.1 relative luminance of a `#rgb` / `#rrggbb` colour, or null when it is not a plain hex. */
+export function relativeLuminance(hex: string): number | null {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return null;
+  return 0.2126 * channelLuminance(rgb[0]) + 0.7152 * channelLuminance(rgb[1]) + 0.0722 * channelLuminance(rgb[2]);
+}
+
+/** WCAG 2.1 contrast ratio between two hex colours, or null when either is not a plain hex. */
+export function contrastRatio(a: string, b: string): number | null {
+  const la = relativeLuminance(a);
+  const lb = relativeLuminance(b);
+  if (la === null || lb === null) return null;
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/** Brand orange / amber family (hue 15–60° with real saturation), not a tinted grey. */
+export function isOrange(hex: string): boolean {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return false;
+  const [r, g, b] = rgb.map((c) => c / 255) as [number, number, number];
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  if (max === min) return false;
+  const l = (max + min) / 2;
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  const h =
+    60 *
+    (max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4);
+  return h >= 15 && h <= 60 && s >= 0.35 && l >= 0.2 && l <= 0.85;
+}
+
+/** White or near-black, whichever reads better on `bg`. */
+export function bestTextOn(bg: string): string {
+  const dark = contrastRatio(bg, TEXT_ON_ORANGE) ?? 0;
+  const light = contrastRatio(bg, '#ffffff') ?? 0;
+  return dark >= light ? TEXT_ON_ORANGE : '#ffffff';
+}
+
+/**
+ * Text colour to use on an orange `bg`: the better of white / near-black when `color` is missing
+ * or fails AA, or null when the pair is already readable or `bg` is not orange.
+ */
+export function orangeSafeText(bg: string | undefined, color: string | undefined): string | null {
+  if (!bg || !isOrange(bg)) return null;
+  const effective = color && hexToRgb(color) ? color : '#ffffff';
+  const ratio = contrastRatio(bg, effective);
+  if (ratio === null || ratio >= 4.5) return null;
+  return bestTextOn(bg);
+}
+
+/**
+ * Applies the guard to one breakpoint's vars. Resting colours first so a hover state that inherits
+ * them is tested against the guarded value; hover states with no saved colour get an explicit one
+ * (widget defaults differ — white for card buttons, resting colour for nav arrows).
+ */
+export function guardOrangeVars(vars: Record<string, string>, suffix: '' | '-md' | '-lg'): void {
+  for (const [bgKey, colorKey] of CONTRAST_PAIRS) {
+    if (colorKey.includes('hover')) continue;
+    const colorVar = varName(colorKey, suffix);
+    const fixed = orangeSafeText(vars[varName(bgKey, suffix)], vars[colorVar]);
+    if (fixed) vars[colorVar] = fixed;
+  }
+  for (const [bgKey, colorKey] of CONTRAST_PAIRS) {
+    if (!colorKey.includes('hover')) continue;
+    const bg = vars[varName(bgKey, suffix)];
+    if (!bg || !isOrange(bg)) continue;
+    const colorVar = varName(colorKey, suffix);
+    const saved = vars[colorVar];
+    if (saved && (contrastRatio(bg, saved) ?? 0) >= 4.5) continue;
+    vars[colorVar] = bestTextOn(bg);
+  }
+}
+
+/**
+ * Rewrite light `color` declarations inside custom-CSS rules whose background uses an orange hex
+ * (covers Advanced → CSS tiles the Style-tab guard cannot see, e.g. contact address icon).
+ */
+export function guardOrangeInCustomCss(css: string): string {
+  return css.replace(/([^{}@][^{]*)\{([^{}]*)\}/g, (full, selector: string, body: string) => {
+    const hexes = [...body.matchAll(/#([0-9a-f]{3}|[0-9a-f]{6})\b/gi)].map((m) => m[0]);
+    const orangeBg = hexes.find((h) => isOrange(h));
+    if (!orangeBg) return full;
+    const next = body.replace(/(^|;\s*)(color\s*:\s*)([^;]+)/gi, (m, lead: string, prop: string, val: string) => {
+      const hex = hexToRgb(val.trim()) ? val.trim() : null;
+      if (!hex) return m;
+      // Prefer an orange that appears in a background-* declaration when present.
+      const bgDecl = body.match(/background(?:-color|-image)?\s*:\s*([^;]+)/i);
+      const bgHexes = bgDecl
+        ? [...bgDecl[1].matchAll(/#([0-9a-f]{3}|[0-9a-f]{6})\b/gi)].map((x) => x[0]).filter((h) => isOrange(h))
+        : [];
+      const target = bgHexes[0] ?? orangeBg;
+      const fixed = orangeSafeText(target, hex);
+      return fixed ? `${lead}${prop}${fixed}` : m;
+    });
+    return `${selector}{${next}}`;
+  });
+}
+
 export function builderStyleCssVars(
   styles?: BuilderStyles | null,
   settingsFallback?: Record<string, unknown> | null,
@@ -511,6 +650,7 @@ export function builderStyleCssVars(
   emitBagVars({ ...fallback, ...resolved.mobile }, '', out);
   emitBagVars({ ...fallback, ...resolved.tablet }, '-md', out);
   emitBagVars({ ...fallback, ...resolved.desktop }, '-lg', out);
+  for (const suffix of ['', '-md', '-lg'] as const) guardOrangeVars(out, suffix);
   return out;
 }
 
@@ -571,7 +711,7 @@ export function scopedCustomCss(domId: string, styles?: BuilderStyles | null): s
   const raw = String(
     styles?.desktop?.custom_css || styles?.tablet?.custom_css || styles?.mobile?.custom_css || '',
   );
-  const css = sanitizeCustomCss(raw);
+  const css = guardOrangeInCustomCss(sanitizeCustomCss(raw));
   if (!css) return null;
   return css.replace(/\bselector\b/g, `#${cssSafeBlockId(domId)}`);
 }
