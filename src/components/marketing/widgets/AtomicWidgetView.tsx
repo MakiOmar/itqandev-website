@@ -135,11 +135,13 @@ export const AtomicWidgetView = component$<AtomicWidgetProps>((props) => {
         : str(s, 'object_fit', 'cover') === 'contain'
           ? 'object-contain'
           : 'object-cover';
+      const objectPosition = str(s, 'object_position');
       const img = (
         <img
           src={url}
           alt={str(s, 'alt') || str(s, 'image_alt') || ''}
           class={styled ? 'b-styled-media' : `w-full ${radius} ${fit}`}
+          style={objectPosition ? { objectPosition } : undefined}
           loading="lazy"
         />
       );
@@ -385,7 +387,16 @@ export const AtomicWidgetView = component$<AtomicWidgetProps>((props) => {
         str(s, 'alt') ||
         props.pageContext?.title?.trim() ||
         '';
-      return <img src={url} alt={alt} class="w-full rounded-xl" loading="lazy" />;
+      const objectPosition = str(s, 'object_position') || 'center';
+      return (
+        <img
+          src={url}
+          alt={alt}
+          class="b-styled-media w-full rounded-xl object-cover"
+          style={{ objectPosition }}
+          loading="lazy"
+        />
+      );
     }
     case 'post_info':
       return (

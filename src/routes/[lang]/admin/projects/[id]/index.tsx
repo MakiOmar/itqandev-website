@@ -6,6 +6,7 @@ import { PageHeader } from '../../../../../components/common/PageHeader';
 import { TagInput } from '../../../../../components/common/TagInput';
 import { LoadingSpinner } from '../../../../../components/common/LoadingSpinner';
 import { MediaSelector } from '../../../../../components/common/MediaSelector';
+import { ImageFramingEditor } from '../../../../../components/media/ImageFramingEditor';
 import { MediaGalleryField, type GalleryFieldItem } from '../../../../../components/admin/MediaGalleryField';
 import { parseGalleryIdsJson } from '../../../../../lib/admin/gallery-ids';
 import { useTranslate, translateApp } from '../../../../../lib/i18n/useTranslate';
@@ -1066,6 +1067,20 @@ export default component$(() => {
                     {heroMedia.value ? 'Change Hero Image' : 'Select from Library'}
                   </button>
                 </div>
+                {heroMedia.value?.id && heroMedia.value?.url && (
+                  <div class="mt-4">
+                    <ImageFramingEditor
+                      lang={lang}
+                      media={heroMedia.value as any}
+                      onSaved$={(payload) => {
+                        heroMedia.value = {
+                          ...(heroMedia.value || {}),
+                          ...(payload as any),
+                        };
+                      }}
+                    />
+                  </div>
+                )}
               </div>
 
               <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900">

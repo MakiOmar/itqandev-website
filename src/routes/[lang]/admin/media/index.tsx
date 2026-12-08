@@ -2,6 +2,7 @@ import { component$, useSignal, $, useVisibleTask$ } from '@builder.io/qwik';
 import type { DocumentHead } from '@builder.io/qwik-city';
 import { routeLoader$, routeAction$, useNavigate, useLocation, zod$, z } from '@builder.io/qwik-city';
 import { LoadingSpinner } from '../../../../components/common/LoadingSpinner';
+import { ImageFramingEditor } from '../../../../components/media/ImageFramingEditor';
 import { useTranslate, translateApp } from '../../../../lib/i18n/useTranslate';
 import { useSwal } from '../../../../lib/hooks/useSwal';
 import { getApiClient, extractCookieHeader } from '../../../../lib/api/client';
@@ -1228,6 +1229,24 @@ export default component$(() => {
                         )}
                       </div>
                     </div>
+
+                    <ImageFramingEditor
+                      lang={lang}
+                      media={editingMedia.value as any}
+                      onSaved$={(payload) => {
+                        if (!editingMedia.value) return;
+                        editingMedia.value = {
+                          ...editingMedia.value,
+                          ...(payload as any),
+                          focal: (payload as any).focal,
+                          crop: (payload as any).crop,
+                          derivatives: (payload as any).derivatives,
+                          object_position: (payload as any).object_position,
+                          width: (payload as any).width,
+                          height: (payload as any).height,
+                        };
+                      }}
+                    />
 
                     {/* File Information */}
                     <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900">

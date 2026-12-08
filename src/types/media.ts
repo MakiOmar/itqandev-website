@@ -7,6 +7,23 @@ export interface MediaTranslationFields {
   description?: string | null;
 }
 
+export interface MediaFocal {
+  x: number;
+  y: number;
+}
+
+export interface MediaCrop {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface MediaDerivatives {
+  og?: string | null;
+  card?: string | null;
+}
+
 export interface Media {
   id: number;
   name: string;
@@ -23,6 +40,12 @@ export interface Media {
   translations?: Record<string, MediaTranslationFields>;
   url: string;
   thumbnailUrl?: string;
+  width?: number | null;
+  height?: number | null;
+  focal?: MediaFocal | null;
+  crop?: MediaCrop | null;
+  object_position?: string | null;
+  derivatives?: MediaDerivatives | null;
   createdAt: string;
   updatedAt: string;
   folder?: MediaFolder;

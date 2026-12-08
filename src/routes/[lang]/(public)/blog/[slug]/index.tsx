@@ -200,7 +200,8 @@ export default component$(() => {
   const hasBuilderSections = postSections.length > 0;
   const articleUrl = buildCanonicalHref(MR.blogSlug(post.slug));
   const orgName = publicSiteName(shell.value.branding);
-  const articleImage = post.coverImage?.trim() || post.seoMeta?.ogImage?.trim() || '';
+  const articleImage =
+    post.ogImage?.trim() || post.coverImage?.trim() || post.seoMeta?.ogImage?.trim() || '';
 
   const jsonLdBlocks = (
     <>

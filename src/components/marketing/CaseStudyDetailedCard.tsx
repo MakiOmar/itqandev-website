@@ -42,6 +42,7 @@ export const CaseStudyDetailedCard = component$<CaseStudyDetailedCardProps>(({ c
             width={640}
             height={480}
             loading="lazy"
+            objectPosition={caseStudy.objectPosition}
             class="case-study-card-image block"
           />
         </div>

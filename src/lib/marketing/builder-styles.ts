@@ -144,7 +144,15 @@ export function containerStyleGroups(): readonly StyleGroupId[] {
 }
 
 /** Layout keys that only affect `.b-styled-media` (skip for kits without media). */
-export const MEDIA_ONLY_STYLE_KEYS = new Set(['object_fit', 'object_position']);
+export const MEDIA_ONLY_STYLE_KEYS = new Set(['aspect_ratio', 'object_fit', 'object_position']);
+
+/** Valid CSS aspect-ratio values: `auto` or `W / H` (integers or decimals). */
+export function isValidAspectRatio(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  const v = value.trim().toLowerCase();
+  if (v === '' || v === 'auto') return v === 'auto';
+  return /^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(v);
+}
 
 /** Layout keys for leaves only; band / row / column shells keep their grid layout. */
 export const LEAF_ONLY_STYLE_KEYS = new Set(['display']);
@@ -407,6 +415,10 @@ function emitBagVars(bag: StyleBag, suffix: '' | '-md' | '-lg', out: Record<stri
   set('width', lengthToCss(bag.width));
   set('max-width', lengthToCss(bag.max_width));
   set('height', lengthToCss(bag.height));
+  if (typeof bag.aspect_ratio === 'string' && isValidAspectRatio(bag.aspect_ratio)) {
+    const ar = bag.aspect_ratio.trim().toLowerCase();
+    if (ar !== 'auto') set('aspect-ratio', ar);
+  }
   set('object-fit', typeof bag.object_fit === 'string' ? bag.object_fit : null);
   set('object-position', typeof bag.object_position === 'string' ? bag.object_position : null);
   set('overflow', typeof bag.overflow === 'string' ? bag.overflow : null);

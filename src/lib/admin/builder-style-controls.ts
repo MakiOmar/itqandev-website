@@ -419,8 +419,21 @@ export const STYLE_CONTROLS: StyleControl[] = [
   { key: 'max_width', group: 'layout', type: 'length', min: 0, max: 2000 },
   { key: 'height', group: 'layout', type: 'length', min: 0, max: 2000 },
   {
+    key: 'aspect_ratio',
+    group: 'image',
+    type: 'select',
+    options: [
+      { value: 'auto', labelKey: 'builder.style.aspectAuto' },
+      { value: '16 / 9', labelKey: 'builder.style.aspect16x9' },
+      { value: '4 / 3', labelKey: 'builder.style.aspect4x3' },
+      { value: '3 / 2', labelKey: 'builder.style.aspect3x2' },
+      { value: '1 / 1', labelKey: 'builder.style.aspect1x1' },
+      { value: '21 / 9', labelKey: 'builder.style.aspect21x9' },
+    ],
+  },
+  {
     key: 'object_fit',
-    group: 'layout',
+    group: 'image',
     type: 'select',
     options: [
       { value: 'cover', labelKey: 'builder.style.fitCover' },
@@ -432,7 +445,7 @@ export const STYLE_CONTROLS: StyleControl[] = [
   },
   {
     key: 'object_position',
-    group: 'layout',
+    group: 'image',
     type: 'select',
     options: [
       { value: 'center', labelKey: 'builder.style.posCenter' },

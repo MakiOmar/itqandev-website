@@ -9,13 +9,15 @@ export type ContentImageProps = {
   height?: number;
   loading?: 'lazy' | 'eager';
   fetchPriority?: 'high' | 'low' | 'auto';
+  /** CSS object-position (e.g. from media focal point). */
+  objectPosition?: string | null;
 } & Pick<QwikIntrinsicElements['img'], 'sizes'>;
 
 /**
  * Marketing image with `/placeholder.webp` when src is missing, and one-shot fallback if the URL 404s.
  */
 export const ContentImage = component$((props: ContentImageProps) => {
-  const { src, alt, class: className, width, height, loading, fetchPriority, sizes } = props;
+  const { src, alt, class: className, width, height, loading, fetchPriority, sizes, objectPosition } = props;
   const url = useSignal(resolveContentImageUrl(src));
   const failedOnce = useSignal(false);
   const loadingAttr = loading ?? "lazy";
@@ -30,6 +32,7 @@ export const ContentImage = component$((props: ContentImageProps) => {
       fetchPriority={fetchPriority}
       sizes={sizes}
       class={className}
+      style={objectPosition ? { objectPosition } : undefined}
       decoding="async"
       onError$={() => {
         if (!failedOnce.value) {

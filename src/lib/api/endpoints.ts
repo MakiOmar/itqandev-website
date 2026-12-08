@@ -230,6 +230,7 @@ export const API_ENDPOINTS = {
     LOOKUP: '/v1/media/lookup',
     UPLOAD: '/v1/media/upload',
     UPDATE: (id: string | number) => `/v1/media/${id}`,
+    FRAMING: (id: string | number) => `/v1/media/${id}/framing`,
     DELETE: (id: string | number) => `/v1/media/${id}`,
     BULK_DELETE: '/v1/media/bulk-delete',
     FOLDERS: {

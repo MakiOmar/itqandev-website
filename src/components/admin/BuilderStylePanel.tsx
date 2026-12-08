@@ -115,6 +115,7 @@ const KEY_LABEL: Record<string, string> = {
   width: 'builder.style.width',
   max_width: 'builder.style.maxWidth',
   height: 'builder.style.height',
+  aspect_ratio: 'builder.style.aspectRatio',
   object_fit: 'builder.style.objectFit',
   object_position: 'builder.style.objectPosition',
   overflow: 'builder.style.overflow',

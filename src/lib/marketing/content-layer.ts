@@ -73,6 +73,13 @@ function mapPublicProjectToCaseStudy(raw: Record<string, unknown>): CaseStudy {
         .filter((c): c is { id: number; name: string; slug?: string } => c !== null)
     : undefined;
 
+  const objectPosition =
+    typeof raw.object_position === 'string' && raw.object_position.trim()
+      ? raw.object_position.trim()
+      : typeof raw.objectPosition === 'string' && raw.objectPosition.trim()
+        ? raw.objectPosition.trim()
+        : undefined;
+
   return {
     id: raw.id as string | number,
     slug: String(raw.slug ?? ''),
@@ -82,6 +89,7 @@ function mapPublicProjectToCaseStudy(raw: Record<string, unknown>): CaseStudy {
     description: raw.description != null ? String(raw.description) : undefined,
     image,
     imageAlt,
+    objectPosition,
     tags,
     categories,
     featured: Boolean(raw.featured),
@@ -673,6 +681,16 @@ function mapPublicBlogPostRecord(raw: Record<string, unknown>): BlogPost {
   } else if (authorRaw && typeof authorRaw === 'object' && typeof (authorRaw as { name?: unknown }).name === 'string') {
     author = { name: String((authorRaw as { name: string }).name) };
   }
+  const ogRaw = raw.ogImage ?? raw.og_image;
+  const ogImage =
+    typeof ogRaw === 'string' && ogRaw.trim() ? ogRaw.trim() : undefined;
+  const objectPosition =
+    typeof raw.object_position === 'string' && raw.object_position.trim()
+      ? raw.object_position.trim()
+      : typeof raw.objectPosition === 'string' && raw.objectPosition.trim()
+        ? raw.objectPosition.trim()
+        : undefined;
+
   return normalizeBlogPost({
     id: (raw.id as string | number) ?? '',
     slug: String(raw.slug ?? ''),
@@ -688,6 +706,8 @@ function mapPublicBlogPostRecord(raw: Record<string, unknown>): BlogPost {
     author,
     coverImage: cover,
     coverImageAlt: typeof raw.coverImageAlt === 'string' ? raw.coverImageAlt : undefined,
+    ogImage,
+    objectPosition,
     seoMeta: mapMarketingSeoMetaFromApi(raw.seo_meta ?? raw.seoMeta),
     sections: Array.isArray(raw.sections) ? (raw.sections as BlogPost['sections']) : undefined,
   });
@@ -863,6 +883,8 @@ function normalizeCaseStudy(raw: CaseStudy): CaseStudy {
 function normalizeBlogPost(raw: BlogPost): BlogPost {
   const cover =
     raw.coverImage === undefined || raw.coverImage === null ? undefined : raw.coverImage.trim();
+  const og =
+    raw.ogImage === undefined || raw.ogImage === null ? undefined : raw.ogImage.trim();
   return {
     id: raw.id,
     slug: raw.slug,
@@ -873,6 +895,8 @@ function normalizeBlogPost(raw: BlogPost): BlogPost {
     author: raw.author,
     coverImage: cover,
     coverImageAlt: raw.coverImageAlt,
+    ogImage: og || undefined,
+    objectPosition: raw.objectPosition,
     seoMeta: raw.seoMeta,
     sections: Array.isArray(raw.sections) ? raw.sections : undefined,
   };

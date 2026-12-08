@@ -28,6 +28,8 @@ export interface CaseStudy {
   description?: string;
   image?: string;
   imageAlt?: string;
+  /** CSS object-position from media focal point. */
+  objectPosition?: string;
   tags?: string[];
   categories?: { id: number; name: string; slug?: string }[];
   skills?: { id: number; name: string; slug?: string }[];
@@ -53,6 +55,10 @@ export interface BlogPost {
   /** Featured / cover image URL from CMS when present */
   coverImage?: string;
   coverImageAlt?: string;
+  /** Preferred Open Graph image (derivative when framed). */
+  ogImage?: string;
+  /** CSS object-position from media focal point. */
+  objectPosition?: string;
   seoMeta?: MarketingPublicSeoMeta;
   /** Presented builder layout from public show (empty = use HTML body / theme). */
   sections?: import('./appearance-types').PageSectionNode[];

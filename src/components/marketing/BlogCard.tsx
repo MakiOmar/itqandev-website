@@ -30,6 +30,7 @@ export const BlogCard = component$<BlogCardProps>(({ post }) => {
               width={640}
               height={320}
               loading="lazy"
+              objectPosition={post.objectPosition}
               class="h-full w-full object-cover"
             />
           </div>

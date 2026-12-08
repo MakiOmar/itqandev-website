@@ -4,6 +4,7 @@ import { routeLoader$, routeAction$, Form, zod$, z, useLocation } from '@builder
 import { Link } from '@builder.io/qwik-city';
 import { PageHeader } from '../../../../../components/common/PageHeader';
 import { LoadingSpinner } from '../../../../../components/common/LoadingSpinner';
+import { ImageFramingEditor } from '../../../../../components/media/ImageFramingEditor';
 import { useTranslate, translateApp } from '../../../../../lib/i18n/useTranslate';
 import { useSwal } from '../../../../../lib/hooks/useSwal';
 import {
@@ -682,6 +683,20 @@ export default component$(() => {
                     : translateApp(lang, 'blog.selectFromLibrary')}
                 </button>
               </div>
+              {featuredImage.value?.id && featuredImage.value?.url && (
+                <div class="mt-4">
+                  <ImageFramingEditor
+                    lang={lang}
+                    media={featuredImage.value as any}
+                    onSaved$={(payload) => {
+                      featuredImage.value = {
+                        ...(featuredImage.value || {}),
+                        ...(payload as any),
+                      };
+                    }}
+                  />
+                </div>
+              )}
             </div>
 
             <div class={ADMIN_FORM_CARD_CLASS}>
