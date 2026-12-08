@@ -1243,6 +1243,7 @@
       "marker_icon": "Marker icon (replaces bullets)",
       "dynamic_images": "Dynamic images (from the current item)",
       "images_source": "Source",
+      "default_image": "Default image (when empty)",
       "full_viewport": "Full viewport height (100vh)",
       "nav_top_space": "Top space under nav (px)",
       "watermark_enabled": "Show faded text",
