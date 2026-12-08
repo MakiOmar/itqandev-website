@@ -4,6 +4,7 @@ import { MarketingImageLightbox } from '~/components/marketing/MarketingImageLig
 import { LottiePlayer } from '~/components/marketing/widgets/LottiePlayer';
 import { TrustBadgesWidget } from '~/components/marketing/widgets/TrustBadgesWidget';
 import { TextLogoWidget } from '~/components/marketing/widgets/TextLogoWidget';
+import { GalleryWidget } from '~/components/marketing/widgets/GalleryWidget';
 import { SvgIcon } from '~/components/marketing/SvgIcon';
 import { marketingRoutes } from '~/lib/marketing/constants';
 import { localizeInAppHref } from '~/lib/i18n/ui-locale-path';
@@ -172,15 +173,17 @@ export const AtomicWidgetView = component$<AtomicWidgetProps>((props) => {
       if (isOn(s.dynamic_images) && s.images_resolved !== true) {
         const source = str(s, 'images_source') || '…';
         return (
-          <div class="grid grid-cols-2 gap-2 opacity-60 sm:grid-cols-3">
-            {[0, 1, 2].map((i) => (
-              <div
-                key={i}
-                class="flex h-40 items-center justify-center rounded-lg border border-dashed border-slate-300 text-xs text-slate-500 dark:border-slate-600"
-              >
-                {`{{${source}}}`}
-              </div>
-            ))}
+          <div class="aw-gallery opacity-60">
+            <div class="aw-gallery-main flex items-center justify-center border border-dashed border-slate-300 text-xs text-slate-500 dark:border-slate-600">
+              {`{{${source}}}`}
+            </div>
+            <ul class="aw-gallery-thumbs">
+              {[0, 1, 2].map((i) => (
+                <li key={i}>
+                  <span class="block h-[4.5rem] w-[4.5rem] rounded-lg border border-dashed border-slate-300 dark:border-slate-600" />
+                </li>
+              ))}
+            </ul>
           </div>
         );
       }
@@ -192,19 +195,7 @@ export const AtomicWidgetView = component$<AtomicWidgetProps>((props) => {
         }))
         .filter((x) => x.src);
       if (!urls.length) return null;
-      return (
-        <MarketingImageLightbox class="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {urls.map((img, i) => (
-            <img
-              key={i}
-              src={img.src}
-              alt={img.alt}
-              class="h-40 w-full cursor-zoom-in rounded-lg object-cover"
-              loading="lazy"
-            />
-          ))}
-        </MarketingImageLightbox>
-      );
+      return <GalleryWidget images={urls} styled={props.styled === true} />;
     }
     case 'video': {
       const raw = str(s, 'video_url');
