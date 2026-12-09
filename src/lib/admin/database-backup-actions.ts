@@ -99,7 +99,7 @@ export async function createDatabaseBackupFromBrowser(): Promise<DatabaseBackupI
 }
 
 export async function deleteDatabaseBackupFromBrowser(filename: string): Promise<void> {
-  const response = await backupFetch(`/v1/system/backups/${encodeURIComponent(filename)}`, {
+  const response = await backupFetch(`/v1/system/backups/${encodeURIComponent(filename)}/file`, {
     method: 'DELETE',
   });
   const text = await response.text();
@@ -109,7 +109,9 @@ export async function deleteDatabaseBackupFromBrowser(filename: string): Promise
 }
 
 export async function downloadDatabaseBackupFromBrowser(filename: string): Promise<void> {
-  const response = await backupFetch(`/v1/system/backups/${encodeURIComponent(filename)}`);
+  const response = await backupFetch(
+    `/v1/system/backups/${encodeURIComponent(filename)}/download`,
+  );
   if (!response.ok) {
     const text = await response.text();
     throw new Error(parseErrorMessage(text, response.status, 'Download failed'));

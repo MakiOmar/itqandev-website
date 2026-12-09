@@ -91,7 +91,10 @@ export const API_ENDPOINTS = {
   SYSTEM: {
     HEALTH: '/v1/system/health',
     BACKUPS: '/v1/system/backups',
-    BACKUP: (filename: string) => `/v1/system/backups/${encodeURIComponent(filename)}`,
+    BACKUP_DOWNLOAD: (filename: string) =>
+      `/v1/system/backups/${encodeURIComponent(filename)}/download`,
+    BACKUP_DELETE: (filename: string) =>
+      `/v1/system/backups/${encodeURIComponent(filename)}/file`,
     BACKUP_RESTORE: '/v1/system/backups/restore',
     SEARCH_REPLACE_TABLES: '/v1/system/search-replace/tables',
     SEARCH_REPLACE_PREVIEW: '/v1/system/search-replace/preview',
