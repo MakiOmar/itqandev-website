@@ -692,7 +692,12 @@ Require `Authorization: Bearer` and the `manageSettings` gate (`admin` / `super_
 | `GET/PUT/DELETE` | `/api/appearance/templates/{id}` | Show (with `document`) / update `{name?, document?}` / soft delete (204) |
 | `POST` | `/api/appearance/templates/bulk-delete` | `{ids: int[]}` (1–500) returns `{deleted, message}` |
 | `GET/PUT` | `/api/appearance/design-kit` | Branding tokens: `colors`, optional `colors_dark`, `type_roles` (shape below) |
-| `GET` | `/api/appearance/{kind}/{id}/revisions` | Last-N JSON snapshots |
+| `GET` | `/api/appearance/{kind}/{id}/revisions` | Last-N JSON snapshots (`kind` = headers\|footers\|bodies\|singles\|archives\|loop-items\|overlays) |
+| `POST` | `/api/appearance/{kind}/{id}/revisions/{revisionId}/restore` | Restore chrome layout document (persists immediately) |
+| `GET` | `/api/v1/pages/{page}/revisions` | Page layout section snapshots (requires page `update`) |
+| `POST` | `/api/v1/pages/{page}/revisions/{revisionId}/restore` | Restore page `sections` (snapshots current first; returns `{sections}`) |
+| `GET` | `/api/v1/blog-posts/{blogPost}/revisions` | Blog post layout section snapshots (requires post `update`) |
+| `POST` | `/api/v1/blog-posts/{blogPost}/revisions/{revisionId}/restore` | Restore blog `sections` (same shape as pages) |
 | `GET` | `/api/appearance/theme-templates` | Paginated Theme Builder page templates |
 | `POST` | `/api/appearance/theme-templates` | Create (`name`, `status`, `document_type`, `conditions`, slot ids) |
 | `GET` | `/api/appearance/theme-templates/match` | Best match + `conflicts` for a context query (`context`, `content_type`, `record_id`) |

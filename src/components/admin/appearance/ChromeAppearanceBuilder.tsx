@@ -320,6 +320,7 @@ export const ChromeAppearanceBuilder = component$<ChromeAppearanceBuilderProps>(
       previewSupport={previewSupport}
       dynamicTags={dynamicTags.value}
       livePreviewOverride={previewOverride}
+      revisionRecordId={layoutId}
     />
     </div>
   );

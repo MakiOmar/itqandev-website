@@ -11,7 +11,14 @@ import {
   type Signal,
 } from '@builder.io/qwik';
 import { showError, showSuccess } from '~/lib/utils/toast';
+import { useSwal } from '~/lib/hooks/useSwal';
 import { Link } from '@builder.io/qwik-city';
+import {
+  listBuilderRevisionsFromBrowser,
+  restoreBuilderRevisionFromBrowser,
+  revisionTargetFromBuilder,
+  type BuilderRevisionRow,
+} from '~/lib/admin/builder-revisions';
 import { AppearanceSettingsFields } from '~/components/admin/appearance/AppearanceSettingsFields';
 import { MediaSelector } from '~/components/common/MediaSelector';
 import { moveItem, newBlockId } from '~/lib/admin/appearance-actions';
@@ -258,6 +265,11 @@ export type PageBuilderWorkspaceProps = {
   dynamicTags?: DynamicTagCatalog;
   /** Resolved tag preview (does not replace the editor document). */
   livePreviewOverride?: Signal<PageSectionNode[] | null>;
+  /**
+   * Saved record id for persistent History (page / blog post / chrome layout).
+   * Omit for Appearance homepage (settings blob has no revisable model).
+   */
+  revisionRecordId?: number;
 };
 
 type BlockPath = {
@@ -696,6 +708,12 @@ export const PageBuilderWorkspace = component$<PageBuilderWorkspaceProps>((props
   const paletteSearch = useSignal('');
   const undoStack = useSignal<string[]>([]);
   const redoStack = useSignal<string[]>([]);
+  const showHistory = useSignal(false);
+  const historyLoading = useSignal(false);
+  const historyRestoring = useSignal(false);
+  const historyRows = useSignal<BuilderRevisionRow[]>([]);
+  const { confirm: confirmRestore } = useSwal();
+  const revisionTarget = revisionTargetFromBuilder(props.exportBuilderKind, props.revisionRecordId);
   const globalsList = useSignal<GlobalWidgetApiRow[]>([]);
   const viewMode = useSignal(false);
   const showNavigator = useSignal(false);
@@ -1156,6 +1174,35 @@ export const PageBuilderWorkspace = component$<PageBuilderWorkspaceProps>((props
         >
           <BuilderToolbarIcon name="redo" />
         </button>
+        {revisionTarget ? (
+          <button
+            type="button"
+            class={builderToolbarToggleClass(showHistory.value)}
+            aria-haspopup="dialog"
+            aria-pressed={showHistory.value ? 'true' : 'false'}
+            aria-label={translateApp(props.lang, 'pages.history')}
+            title={translateApp(props.lang, 'pages.history')}
+            disabled={props.saving.value || historyRestoring.value}
+            onClick$={async () => {
+              const next = !showHistory.value;
+              showHistory.value = next;
+              if (!next || !revisionTarget) {
+                return;
+              }
+              historyLoading.value = true;
+              const res = await listBuilderRevisionsFromBrowser(revisionTarget);
+              historyLoading.value = false;
+              if (!res.success) {
+                showError(res.error || translateApp(props.lang, 'common.error'));
+                showHistory.value = false;
+                return;
+              }
+              historyRows.value = res.data || [];
+            }}
+          >
+            <BuilderToolbarIcon name="history" />
+          </button>
+        ) : null}
         <BuilderImportExportButtons
           lang={props.lang}
           iconOnly
@@ -2339,6 +2386,98 @@ export const PageBuilderWorkspace = component$<PageBuilderWorkspaceProps>((props
             })}
             onContextMenu$={$((e: MouseEvent, path: LayoutTreePath) => openContextMenu$(e, path, true))}
           />
+        ) : null}
+
+        {showHistory.value && revisionTarget ? (
+          <div
+            class="fixed inset-0 z-[80] flex justify-end bg-black/30"
+            role="dialog"
+            aria-modal="true"
+            aria-label={translateApp(props.lang, 'pages.history')}
+            onClick$={() => {
+              showHistory.value = false;
+            }}
+          >
+            <div
+              class="flex h-full w-full max-w-md flex-col border-s border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-900"
+              onClick$={(e) => e.stopPropagation()}
+            >
+              <div class="flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-gray-700">
+                <h2 class="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                  {translateApp(props.lang, 'pages.history')}
+                </h2>
+                <button
+                  type="button"
+                  class={BUILDER_TOOLBAR_ICON_BTN}
+                  aria-label={translateApp(props.lang, 'common.close')}
+                  onClick$={() => {
+                    showHistory.value = false;
+                  }}
+                >
+                  ×
+                </button>
+              </div>
+              <p class="border-b border-gray-100 px-4 py-2 text-xs text-gray-600 dark:border-gray-800 dark:text-gray-400">
+                {translateApp(props.lang, 'pages.historyHint')}
+              </p>
+              <div class="flex-1 overflow-y-auto p-3">
+                {historyLoading.value ? (
+                  <p class="text-sm text-gray-500">{translateApp(props.lang, 'common.loading')}</p>
+                ) : historyRows.value.length === 0 ? (
+                  <p class="text-sm text-gray-500">{translateApp(props.lang, 'pages.historyEmpty')}</p>
+                ) : (
+                  <ul class="space-y-2">
+                    {historyRows.value.map((row) => (
+                      <li
+                        key={row.id}
+                        class="flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-3 py-2 dark:border-gray-700"
+                      >
+                        <div class="min-w-0">
+                          <p class="truncate text-sm text-gray-900 dark:text-gray-100">
+                            {row.created_at
+                              ? new Date(row.created_at).toLocaleString()
+                              : `#${row.id}`}
+                          </p>
+                          <p class="text-xs text-gray-500">#{row.id}</p>
+                        </div>
+                        <button
+                          type="button"
+                          class="shrink-0 rounded-lg bg-primary-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-700 disabled:opacity-40"
+                          disabled={historyRestoring.value || props.saving.value}
+                          onClick$={async () => {
+                            const result = await confirmRestore(
+                              translateApp(props.lang, 'pages.historyRestoreConfirm'),
+                            );
+                            if (!result.isConfirmed || !revisionTarget) {
+                              return;
+                            }
+                            historyRestoring.value = true;
+                            const res = await restoreBuilderRevisionFromBrowser(revisionTarget, row.id);
+                            historyRestoring.value = false;
+                            if (!res.success || !res.sections) {
+                              showError(res.error || translateApp(props.lang, 'common.error'));
+                              return;
+                            }
+                            props.sections.value = res.sections;
+                            selection.value = null;
+                            undoStack.value = [];
+                            redoStack.value = [];
+                            showSuccess(res.message || translateApp(props.lang, 'pages.historyRestored'));
+                            const refreshed = await listBuilderRevisionsFromBrowser(revisionTarget);
+                            if (refreshed.success) {
+                              historyRows.value = refreshed.data || [];
+                            }
+                          }}
+                        >
+                          {translateApp(props.lang, 'pages.historyRestore')}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </div>
         ) : null}
 
         {contextMenu.value ? (

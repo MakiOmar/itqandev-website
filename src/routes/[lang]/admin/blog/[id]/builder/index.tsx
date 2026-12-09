@@ -162,6 +162,7 @@ export default component$(() => {
       exportBuilderKind="blog_post"
       titleI18nKey="blog.builderTitle"
       hintI18nKey="blog.builderHint"
+      revisionRecordId={post.id}
     />
   );
 });

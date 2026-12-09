@@ -56,6 +56,9 @@ export const API_ENDPOINTS = {
     TEMPLATES_BULK_DELETE: '/appearance/templates/bulk-delete',
     DESIGN_KIT: '/appearance/design-kit',
     PREVIEW_AS: (kind: string, id: string | number) => `/appearance/${kind}/${id}/preview-as`,
+    REVISIONS: (kind: string, id: string | number) => `/appearance/${kind}/${id}/revisions`,
+    REVISION_RESTORE: (kind: string, id: string | number, revisionId: string | number) =>
+      `/appearance/${kind}/${id}/revisions/${revisionId}/restore`,
     LINK_SEARCH: (query: string) => `/appearance/link-search?q=${encodeURIComponent(query)}`,
     PREVIEW_RECORDS: (contentType: string) => `/appearance/preview-records/${encodeURIComponent(contentType)}`,
     THEME_TEMPLATE_MATCH: '/appearance/theme-templates/match',
@@ -156,6 +159,9 @@ export const API_ENDPOINTS = {
     BULK_DELETE: '/v1/pages/bulk-delete',
     EXPORT: '/v1/pages/export',
     IMPORT: '/v1/pages/import',
+    REVISIONS: (id: string | number) => `/v1/pages/${id}/revisions`,
+    REVISION_RESTORE: (id: string | number, revisionId: string | number) =>
+      `/v1/pages/${id}/revisions/${revisionId}/restore`,
   },
   PUBLIC_PAGES: {
     LIST: '/public/pages',
@@ -200,6 +206,9 @@ export const API_ENDPOINTS = {
     BULK_DELETE: '/v1/blog-posts/bulk-delete',
     EXPORT: '/v1/blog-posts/export',
     IMPORT: '/v1/blog-posts/import',
+    REVISIONS: (id: string | number) => `/v1/blog-posts/${id}/revisions`,
+    REVISION_RESTORE: (id: string | number, revisionId: string | number) =>
+      `/v1/blog-posts/${id}/revisions/${revisionId}/restore`,
   },
   PROMOTION: {
     AUDIT: '/v1/promotion/audit',

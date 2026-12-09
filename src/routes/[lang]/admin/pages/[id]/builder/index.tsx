@@ -153,6 +153,7 @@ export default component$(() => {
       saving={saving}
       previewSupport={previewSupport.value}
       dynamicTags={dynamicTags.value}
+      revisionRecordId={page.id}
     />
   );
 });

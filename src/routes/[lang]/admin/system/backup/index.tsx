@@ -286,6 +286,12 @@ export default component$(() => {
         <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
           {translateApp(lang, 'system.backupListTitle')}
         </h2>
+        <p class="mt-2 text-xs text-amber-800 dark:text-amber-200/90">
+          {translateApp(lang, 'system.backupRestoreMediaNote')}{' '}
+          <Link href={R.ADMIN.TOOLS_SEARCH_REPLACE} class="font-medium underline underline-offset-2">
+            {translateApp(lang, 'system.backupOpenSearchReplace')}
+          </Link>
+        </p>
         {loading.value ? (
           <p class="mt-3 text-sm text-gray-500">{translateApp(lang, 'common.loading')}</p>
         ) : items.value.length === 0 ? (
@@ -368,6 +374,12 @@ export default component$(() => {
           {translateApp(lang, 'system.backupUploadHelp', {
             phrase: confirmPhrase.value || 'CONFIRM',
           })}
+        </p>
+        <p class="mt-2 text-xs text-amber-800 dark:text-amber-200/90">
+          {translateApp(lang, 'system.backupRestoreMediaNote')}{' '}
+          <Link href={R.ADMIN.TOOLS_SEARCH_REPLACE} class="font-medium underline underline-offset-2">
+            {translateApp(lang, 'system.backupOpenSearchReplace')}
+          </Link>
         </p>
         <div class="mt-4 max-w-md space-y-3">
           <div>

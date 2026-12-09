@@ -79,6 +79,7 @@ export const pageFormSchema = z
     subtitle: z.string().max(255).optional(),
     canonical_subtitle: z.string().optional(),
     status: z.enum(['draft', 'published']).optional(),
+    published_at: z.union([z.string(), z.null()]).optional(),
     content_locale: z.string().max(16).optional(),
     editing_locale: z.string().max(16).optional(),
     effective_primary_locale: z.string().max(16).optional(),
@@ -122,6 +123,10 @@ function buildPageBody(data: Record<string, unknown>): Record<string, unknown> {
     excerpt,
     status: data.status === 'published' ? 'published' : 'draft',
   };
+  if (data.published_at !== undefined) {
+    const raw = data.published_at;
+    body.published_at = raw === null || raw === '' || raw === undefined ? null : String(raw);
+  }
   if (subtitle !== undefined) {
     body.subtitle = subtitle || null;
   }

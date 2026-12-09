@@ -3,6 +3,7 @@ import { translateApp } from '../../lib/i18n/useTranslate';
 import type { ContentSeoDraft } from '../../types/content-seo';
 import { ProjectSettingsContext } from '../../stores/project-settings-store';
 import { isFeatureModuleEnabled } from '../../lib/api/project-settings';
+import { metaTitleDoublesSiteBrand } from '../../lib/admin/seo-title-guard';
 
 const inputCls =
   'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring focus:ring-primary-200 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:focus:ring-primary-700/40';
@@ -31,6 +32,18 @@ export const ContentSeoFields = component$<ContentSeoFieldsProps>(({ lang, idPre
   }
 
   const p = `${idPrefix}-`;
+  const siteName = String(
+    settings.settings?.name || settings.settings?.site_name || '',
+  );
+  const titleTemplate = String(
+    (settings.settings?.seo_defaults as { title_template?: string } | undefined)?.title_template ||
+      '',
+  );
+  const showDoubleBrand = metaTitleDoublesSiteBrand(
+    draft.value.meta_title || '',
+    siteName,
+    titleTemplate,
+  );
 
   const patch = $((partial: Partial<ContentSeoDraft>) => {
     draft.value = { ...draft.value, ...partial };
@@ -53,6 +66,11 @@ export const ContentSeoFields = component$<ContentSeoFieldsProps>(({ lang, idPre
           onInput$={(e) => patch({ meta_title: (e.target as HTMLInputElement).value })}
           class={inputCls}
         />
+        {showDoubleBrand ? (
+          <p class="mt-1 text-xs text-amber-800 dark:text-amber-200">
+            {translateApp(lang, 'seo.metaTitleDoubleBrand')}
+          </p>
+        ) : null}
       </div>
 
       <div>

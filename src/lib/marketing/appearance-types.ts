@@ -32,7 +32,7 @@ export type HomepageSectionInstance = {
   settings?: Record<string, unknown>;
 };
 
-/** CMS Pages layout: band → row → columns → leaf blocks (homepage stays flat). */
+/** CMS Pages / Appearance homepage layout: band → row → columns → leaf blocks. */
 export type LayoutBreakpoint = 'mobile' | 'tablet' | 'desktop';
 
 export type ColumnSpans = {

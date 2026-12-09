@@ -127,6 +127,7 @@ export default component$(() => {
     subtitle: page.subtitle || '',
     excerpt: page.excerpt || '',
     status: (page.status === 'published' ? 'published' : 'draft') as 'draft' | 'published',
+    published_at: page.published_at || '',
   });
   const pageSlugIgnoreRecordId = useSignal<number | null | undefined>(page.id);
   const pageSlugAuto = useContentSlugAutosuggestForm(
@@ -225,6 +226,7 @@ export default component$(() => {
         canonical_subtitle: canonicalSubtitle.value,
         excerpt: formData.value.excerpt,
         status: formData.value.status,
+      published_at: formData.value.published_at || null,
         content_locale: contentLocaleDraft.value,
         editing_locale: editingLocale,
         effective_primary_locale: effectivePrimary,
@@ -456,6 +458,31 @@ export default component$(() => {
                     {translateApp(lang, 'pages.statusPublished')}
                   </option>
                 </select>
+              </div>
+              <div>
+                <label for="page-edit-published-at" class={ADMIN_FORM_LABEL_CLASS}>
+                  {translateApp(lang, 'pages.publishedAt')}
+                </label>
+                <input
+                  id="page-edit-published-at"
+                  type="datetime-local"
+                  class={ADMIN_FORM_INPUT_CLASS}
+                  value={
+                    formData.value.published_at
+                      ? new Date(formData.value.published_at).toISOString().slice(0, 16)
+                      : ''
+                  }
+                  onInput$={(e) => {
+                    const raw = (e.target as HTMLInputElement).value;
+                    formData.value = {
+                      ...formData.value,
+                      published_at: raw ? new Date(raw).toISOString() : '',
+                    };
+                  }}
+                />
+                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  {translateApp(lang, 'pages.publishedAtHint')}
+                </p>
               </div>
               <PageHierarchyFields
                 lang={lang}

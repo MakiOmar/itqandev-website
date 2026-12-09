@@ -53,20 +53,27 @@ export default component$(() => {
   const techStack = siteContent?.techStack ?? [];
   const branding = shell.value.branding;
   const useCmsHome = Boolean(cmsPage?.sections?.length);
+  const homeSections: PageSectionNode[] = useCmsHome
+    ? (cmsPage!.sections as PageSectionNode[])
+    : shell.value.themeBody && shell.value.themeBody.length > 0
+      ? shell.value.themeBody
+      : shell.value.homepageSections;
+  const homeLayoutAware =
+    useCmsHome ||
+    Boolean(shell.value.themeBody && shell.value.themeBody.length > 0) ||
+    homeSections.some(
+      (node) =>
+        (node as { type?: string }).type === 'layout' ||
+        Array.isArray((node as { rows?: unknown }).rows),
+    );
   useAdminEditTarget(
     useComputed$(() => cmsPageEditTarget(data.value.cmsPage) ?? { kind: 'homepage' as const }),
   );
 
   return (
     <HomepageSectionsRenderer
-      sections={
-        useCmsHome
-          ? (cmsPage!.sections as PageSectionNode[])
-          : shell.value.themeBody && shell.value.themeBody.length > 0
-            ? shell.value.themeBody
-            : shell.value.homepageSections
-      }
-      layoutAware={useCmsHome || Boolean(shell.value.themeBody && shell.value.themeBody.length > 0)}
+      sections={homeSections}
+      layoutAware={homeLayoutAware}
       allowDefaultSections={!useCmsHome && !shell.value.themeBody?.length}
       uiLocale={uiLocale}
       services={services}

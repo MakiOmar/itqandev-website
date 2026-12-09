@@ -773,6 +773,9 @@ export default component$(() => {
                     }
                     class={ADMIN_FORM_INPUT_CLASS}
                   />
+                  <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    {translateApp(lang, 'blog.publishedAtHint')}
+                  </p>
                 </div>
 
                 <div class="flex flex-col gap-2 border-t border-gray-200 pt-3 dark:border-gray-700">
