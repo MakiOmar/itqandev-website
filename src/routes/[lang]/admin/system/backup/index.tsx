@@ -26,6 +26,16 @@ import {
   type DatabaseBackupItem,
 } from '../../../../../lib/admin/database-backup-actions';
 
+/**
+ * Qwik registers listeners on the document in the capture phase, so
+ * `event.currentTarget` is the document and has no `getAttribute`.
+ * The second handler argument is the element that owns the listener.
+ */
+function filenameFromAction(element: Element): string | null {
+  const filename = element.getAttribute('data-filename');
+  return filename && filename.length > 0 ? filename : null;
+}
+
 function canAccessSystemBackups(session: { user: { permissions?: string[]; role: string } } | null): boolean {
   if (!session?.user) {
     return false;
@@ -104,8 +114,8 @@ export default component$(() => {
     }
   });
 
-  const onDownload$ = $(async (event: Event) => {
-    const filename = (event.currentTarget as HTMLElement | null)?.getAttribute('data-filename');
+  const onDownload$ = $(async (_event: Event, element: Element) => {
+    const filename = filenameFromAction(element);
     if (!filename) {
       return;
     }
@@ -121,8 +131,8 @@ export default component$(() => {
     }
   });
 
-  const onDelete$ = $(async (event: Event) => {
-    const filename = (event.currentTarget as HTMLElement | null)?.getAttribute('data-filename');
+  const onDelete$ = $(async (_event: Event, element: Element) => {
+    const filename = filenameFromAction(element);
     if (!filename) {
       return;
     }
@@ -150,8 +160,8 @@ export default component$(() => {
     }
   });
 
-  const onRestoreStored$ = $(async (event: Event) => {
-    const filename = (event.currentTarget as HTMLElement | null)?.getAttribute('data-filename');
+  const onRestoreStored$ = $(async (_event: Event, element: Element) => {
+    const filename = filenameFromAction(element);
     if (!filename) {
       return;
     }

@@ -116,11 +116,16 @@ export async function downloadDatabaseBackupFromBrowser(filename: string): Promi
   }
   const blob = await response.blob();
   const objectUrl = URL.createObjectURL(blob);
-  const anchor = globalThis.document.createElement('a');
+  const anchor = document.createElement('a');
   anchor.href = objectUrl;
   anchor.download = filename;
+  anchor.rel = 'noopener';
+  anchor.style.display = 'none';
+  document.body.appendChild(anchor);
   anchor.click();
-  URL.revokeObjectURL(objectUrl);
+  anchor.remove();
+  // Revoking immediately can cancel the save before the browser starts it.
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
 }
 
 export async function restoreDatabaseBackupFromBrowser(input: {
