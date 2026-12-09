@@ -162,6 +162,7 @@ function renderBlock(
     settings?: Record<string, unknown>;
     styles?: BuilderStyles | null;
     rows?: PageLayoutBand['rows'];
+    layout_width?: 'boxed' | 'full';
     css_id?: string;
     css_classes?: string;
   },
@@ -172,7 +173,7 @@ function renderBlock(
       {
         id: String(block.id || 'inner'),
         type: 'layout',
-        layout_width: 'boxed',
+        layout_width: block.layout_width ?? 'boxed',
         settings: block.settings,
         styles: block.styles || undefined,
         rows: block.rows ?? [],
@@ -180,6 +181,7 @@ function renderBlock(
         css_classes: block.css_classes,
       },
       props,
+      { isInnerBand: true },
     );
   }
   const key = block.id || block.type;
@@ -468,7 +470,11 @@ export function renderLayoutBlock(
   return renderBlock(block, { ...props, embedKits: true });
 }
 
-function renderLayoutBand(band: PageLayoutBand, props: HomepageSectionsRendererProps) {
+function renderLayoutBand(
+  band: PageLayoutBand,
+  props: HomepageSectionsRendererProps,
+  opts?: { isInnerBand?: boolean },
+) {
   const bandProps: HomepageSectionsRendererProps = { ...props, embedKits: true };
   const bandSettings = band.settings;
   const bandStyles = band.styles;
@@ -476,6 +482,8 @@ function renderLayoutBand(band: PageLayoutBand, props: HomepageSectionsRendererP
   const bandCssClasses = band.css_classes;
   const isArticleSurface = /\bblog-article-surface\b/.test(String(bandCssClasses || ''));
   const hide = (hideOn: unknown) => (props.editorPreview ? '' : hideOnClass(hideOn));
+  const isFull = (band.layout_width ?? 'boxed') === 'full';
+  const contentContained = isFull && bandSettings?.content_width === 'contained';
   // Full-bleed cream: paint background on the outer section; keep the shell transparent so
   // blog-article-surface-inner can box the steps without clipping the band color.
   const shellSettings =
@@ -485,6 +493,77 @@ function renderLayoutBand(band: PageLayoutBand, props: HomepageSectionsRendererP
   const surfaceBg = isArticleSurface ? readBuilderBackground(bandSettings) : null;
   const surfaceBgColor =
     surfaceBg?.type === 'color' && surfaceBg.color ? surfaceBg.color : undefined;
+  const rows = (band.rows ?? []).map((row) => {
+    const stackBelow = row.stack_below ?? 'none';
+    const rowSettings = row.settings;
+    const rowStyles = row.styles;
+    const rowCssId = row.css_id;
+    const rowCssClasses = row.css_classes;
+    return (
+      <LayoutNodeShell
+        key={row.id}
+        id={row.id}
+        settings={rowSettings}
+        styles={rowStyles}
+        cssId={rowCssId}
+        cssClasses={rowCssClasses}
+        class={`w-full ${isArticleSurface ? '' : 'rounded-xl'} ${hide(row.hide_on)}`}
+      >
+        <div
+          class={`grid h-full grid-cols-12 items-stretch ${rowGapClass(row.gap)} ${
+            row.direction === 'column' ? 'flex flex-col' : ''
+          } ${/\bblog-article-cols\b/.test(String(rowCssClasses || '')) ? 'blog-article-cols' : ''}`}
+          style={rowFlexStyle(row)}
+        >
+          {(row.columns ?? []).map((col) => {
+            const span = normalizeColumnSpans(col.span);
+            const spanClass = columnSpanClassNames(span, stackBelow);
+            const colSettings = col.settings;
+            const colStyles = col.styles;
+            const colCssId = col.css_id;
+            const colCssClasses = col.css_classes;
+            const content = columnContentLayout(row, col);
+            return (
+              <LayoutNodeShell
+                key={col.id}
+                id={col.id}
+                settings={colSettings}
+                styles={colStyles}
+                cssId={colCssId}
+                cssClasses={colCssClasses}
+                class={`${spanClass} h-full ${hide(col.hide_on)}`}
+              >
+                <div class={content.class} style={content.style}>
+                  {(col.blocks ?? [])
+                    .filter((b) => b.enabled !== false)
+                    .map((block) => {
+                      const wrapperClass = columnBlockWrapperClass(
+                        col,
+                        hide(block.hide_on),
+                        builderDisplayClass(block.styles),
+                      );
+                      const rendered = renderBlock(block, bandProps);
+                      return wrapperClass ? (
+                        <div key={block.id || block.type} class={wrapperClass}>
+                          {rendered}
+                        </div>
+                      ) : (
+                        rendered
+                      );
+                    })}
+                </div>
+              </LayoutNodeShell>
+            );
+          })}
+        </div>
+      </LayoutNodeShell>
+    );
+  });
+  const rowContent = contentContained ? (
+    <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">{rows}</div>
+  ) : (
+    rows
+  );
   const inner = (
     <LayoutNodeShell
       id={band.id}
@@ -494,72 +573,7 @@ function renderLayoutBand(band: PageLayoutBand, props: HomepageSectionsRendererP
       cssClasses={isArticleSurface ? undefined : bandCssClasses}
       class={isArticleSurface ? 'w-full py-0' : 'w-full py-6 sm:py-8 lg:py-10'}
     >
-      {(band.rows ?? []).map((row) => {
-        const stackBelow = row.stack_below ?? 'none';
-        const rowSettings = row.settings;
-        const rowStyles = row.styles;
-        const rowCssId = row.css_id;
-        const rowCssClasses = row.css_classes;
-        return (
-          <LayoutNodeShell
-            key={row.id}
-            id={row.id}
-            settings={rowSettings}
-            styles={rowStyles}
-            cssId={rowCssId}
-            cssClasses={rowCssClasses}
-            class={`w-full ${isArticleSurface ? '' : 'rounded-xl'} ${hide(row.hide_on)}`}
-          >
-            <div
-              class={`grid h-full grid-cols-12 items-stretch ${rowGapClass(row.gap)} ${
-                row.direction === 'column' ? 'flex flex-col' : ''
-              } ${/\bblog-article-cols\b/.test(String(rowCssClasses || '')) ? 'blog-article-cols' : ''}`}
-              style={rowFlexStyle(row)}
-            >
-              {(row.columns ?? []).map((col) => {
-                const span = normalizeColumnSpans(col.span);
-                const spanClass = columnSpanClassNames(span, stackBelow);
-                const colSettings = col.settings;
-                const colStyles = col.styles;
-                const colCssId = col.css_id;
-                const colCssClasses = col.css_classes;
-                const content = columnContentLayout(row, col);
-                return (
-                  <LayoutNodeShell
-                    key={col.id}
-                    id={col.id}
-                    settings={colSettings}
-                    styles={colStyles}
-                    cssId={colCssId}
-                    cssClasses={colCssClasses}
-                    class={`${spanClass} h-full ${hide(col.hide_on)}`}
-                  >
-                    <div class={content.class} style={content.style}>
-                      {(col.blocks ?? [])
-                        .filter((b) => b.enabled !== false)
-                        .map((block) => {
-                          const wrapperClass = columnBlockWrapperClass(
-                            col,
-                            hide(block.hide_on),
-                            builderDisplayClass(block.styles),
-                          );
-                          const rendered = renderBlock(block, bandProps);
-                          return wrapperClass ? (
-                            <div key={block.id || block.type} class={wrapperClass}>
-                              {rendered}
-                            </div>
-                          ) : (
-                            rendered
-                          );
-                        })}
-                    </div>
-                  </LayoutNodeShell>
-                );
-              })}
-            </div>
-          </LayoutNodeShell>
-        );
-      })}
+      {rowContent}
     </LayoutNodeShell>
   );
 
@@ -576,9 +590,19 @@ function renderLayoutBand(band: PageLayoutBand, props: HomepageSectionsRendererP
     );
   }
 
-  if ((band.layout_width ?? 'boxed') === 'full') {
+  if (isFull) {
+    // Inner Full bands sit inside a boxed theme column; break out to the viewport.
+    // Both physical margins keep LTR and RTL geometry identical.
+    const bleed =
+      opts?.isInnerBand === true
+        ? ({
+            width: '100vw',
+            marginLeft: 'calc(50% - 50vw)',
+            marginRight: 'calc(50% - 50vw)',
+          } as const)
+        : undefined;
     return (
-      <section key={band.id} class={`w-full ${hide(band.hide_on)}`}>
+      <section key={band.id} class={`w-full ${hide(band.hide_on)}`} style={bleed}>
         {inner}
       </section>
     );

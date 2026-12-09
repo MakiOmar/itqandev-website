@@ -45,6 +45,7 @@ function contentAsBlocks(content: PageSectionNode[]): PageLayoutBlock[] {
         styles: node.styles,
         settings: node.settings,
         rows: node.rows,
+        layout_width: node.layout_width,
         css_id: node.css_id,
         css_classes: node.css_classes,
       };

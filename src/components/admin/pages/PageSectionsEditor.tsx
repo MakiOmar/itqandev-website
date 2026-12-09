@@ -192,6 +192,39 @@ export const PageSectionsEditor = component$<PageSectionsEditorProps>((props) =>
                     </option>
                   </select>
                 </label>
+                {(band.layout_width || 'boxed') === 'full' ? (
+                  <label class="flex items-center gap-1 text-xs text-gray-600 dark:text-gray-300">
+                    {translateApp(props.lang, 'appearance.contentWidth')}
+                    <select
+                      class={ADMIN_NATIVE_SELECT_COMPACT_CLASS}
+                      value={String(
+                        (band.settings as Record<string, unknown> | undefined)?.content_width ||
+                          'full',
+                      )}
+                      onChange$={async (e) => {
+                        const content_width = (e.target as HTMLSelectElement).value as
+                          | 'full'
+                          | 'contained';
+                        const next = bands.map((b, i) =>
+                          i === bandIndex
+                            ? {
+                                ...b,
+                                settings: { ...(b.settings || {}), content_width },
+                              }
+                            : b,
+                        );
+                        await commitBands(next, props.onChange$);
+                      }}
+                    >
+                      <option class={ADMIN_NATIVE_OPTION_CLASS} value="full">
+                        {translateApp(props.lang, 'appearance.contentWidthFull')}
+                      </option>
+                      <option class={ADMIN_NATIVE_OPTION_CLASS} value="contained">
+                        {translateApp(props.lang, 'appearance.contentWidthContained')}
+                      </option>
+                    </select>
+                  </label>
+                ) : null}
                 <button
                   type="button"
                   class="rounded border border-gray-300 px-2 py-1 text-xs dark:border-gray-600 disabled:opacity-40"

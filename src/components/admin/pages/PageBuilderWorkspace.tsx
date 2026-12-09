@@ -1247,6 +1247,7 @@ export const PageBuilderWorkspace = component$<PageBuilderWorkspaceProps>((props
                     {translateApp(props.lang, 'pages.ctxSaveTemplate')}
                   </button>
                   {inspectorTab.value === 'content' ? (
+                  <div class="space-y-3">
                   <label class="block text-xs font-medium text-gray-600 dark:text-gray-300">
                     {translateApp(props.lang, 'appearance.layoutWidth')}
                     <select
@@ -1268,6 +1269,44 @@ export const PageBuilderWorkspace = component$<PageBuilderWorkspaceProps>((props
                       </option>
                     </select>
                   </label>
+                  {(bands[selection.value.bandIndex]?.layout_width || 'boxed') === 'full' ? (
+                    <label class="block text-xs font-medium text-gray-600 dark:text-gray-300">
+                      {translateApp(props.lang, 'appearance.contentWidth')}
+                      <select
+                        class={`${ADMIN_NATIVE_SELECT_COMPACT_CLASS} mt-1 w-full`}
+                        value={
+                          String(
+                            (bands[selection.value.bandIndex]?.settings as Record<string, unknown> | undefined)
+                              ?.content_width || 'full',
+                          )
+                        }
+                        onChange$={async (e) => {
+                          const content_width = (e.target as HTMLSelectElement).value as
+                            | 'full'
+                            | 'contained';
+                          const bi = selection.value!.bandIndex;
+                          await commit$(
+                            bands.map((b, i) =>
+                              i === bi
+                                ? {
+                                    ...b,
+                                    settings: { ...(b.settings || {}), content_width },
+                                  }
+                                : b,
+                            ),
+                          );
+                        }}
+                      >
+                        <option class={ADMIN_NATIVE_OPTION_CLASS} value="full">
+                          {translateApp(props.lang, 'appearance.contentWidthFull')}
+                        </option>
+                        <option class={ADMIN_NATIVE_OPTION_CLASS} value="contained">
+                          {translateApp(props.lang, 'appearance.contentWidthContained')}
+                        </option>
+                      </select>
+                    </label>
+                  ) : null}
+                  </div>
                   ) : null}
                   {inspectorTab.value === 'style' ? (
                     <div class="space-y-4">

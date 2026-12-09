@@ -56,6 +56,8 @@ export type PageLayoutBlock = BuilderNodeAttrs & {
   settings?: Record<string, unknown>;
   /** Inner band only: nested rows (one extra nest). */
   rows?: PageLayoutRow[];
+  /** Inner band only: boxed vs full (copied from the source page band). */
+  layout_width?: HomepageLayoutWidth;
 };
 
 export type ColumnFlexJustify = 'start' | 'center' | 'end' | 'between' | 'around' | 'evenly';

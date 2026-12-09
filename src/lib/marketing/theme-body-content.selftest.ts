@@ -31,6 +31,8 @@ const blocks = (nested[0] as PageLayoutBand).rows[0].columns[0].blocks;
 assert(nested.length === 1, 'mixed band stays one band');
 assert(blocks.map((b) => b.type).join(',') === 'post_title,inner_band,inner_band', 'content becomes inner bands in place');
 assert(blocks[1].id === 'page_a' && (blocks[1].rows?.length ?? 0) === 1, 'inner band keeps rows');
+assert(blocks[1].layout_width === 'full', 'nested full content band keeps layout_width');
+assert(blocks[2].layout_width !== 'full', 'nested boxed content band stays non-full');
 
 const appended = mergeThemeBodyWithContent([header], content);
 assert(appended.map((n) => n.id).join(',') === 'tpl_header,page_a,page_b', 'no placeholder appends content');
